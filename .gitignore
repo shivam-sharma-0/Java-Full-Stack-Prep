@@ -1,0 +1,17 @@
+*.pdf
+*.docx
+*.xlsx
+*.jpg
+*.png
+*.mp3
+*.wav
+Audio/
+Interview-Audio/
+ENG-PREP/
+.claude/
+.vscode/
+java-backend-6week-tracker.html
+Interview-Notes.html
+Interview-QA-Bank.md
+English-Phrases.md
+LinkedIn-Updates.md
