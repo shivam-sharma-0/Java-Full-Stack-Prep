@@ -31,7 +31,7 @@ The topics are in the same order as the interview. HR calls first and schedules 
 | 17 | [Spring AI and RAG](17-Spring-AI-RAG.md) | Spring AI, embeddings, vector stores, RAG, function calling |
 | 18 | [Docker, Kubernetes, Git and Linux](18-Docker-Kubernetes-Git-Linux.md) | Docker, Kubernetes, CI/CD, Git, Linux commands |
 | 19 | [React](19-React.md) | Hooks, state, Context, React Query, performance |
-| 20 | [Tricky and Confusing Questions](20-Tricky-Questions.md) | **78 questions you know but still get wrong:** String immutability, wrappers, overloading, collections, streams, threads, **@Transactional**, JPA, SQL NULL traps |
+| 20 | [Tricky and Confusing Questions](20-Tricky-Questions.md) | **130 questions you know but still get wrong:** String, wrappers, overloading, collections, streams, threads, **@Transactional**, JPA, SQL, JWT, microservices, Kafka, Redis, system design, Spring AI, Docker, Git, Linux, JavaScript, React |
 | 21 | [Coding Problems](21-Coding-Problems.md) | **All coding in one place:** 115 problems (strings, arrays, streams, linked list, tree, design coding, predict the output) |
 | 22 | [DSA: Trees, Graphs and DP](22-DSA-Patterns-Advanced.md) | Linked list, trees, BST, graphs, topological sort, DP, greedy, backtracking |
 | 23 | [Project Walkthrough](23-Project-Walkthrough.md) | How to explain your project, request flow, deep-dive answers |

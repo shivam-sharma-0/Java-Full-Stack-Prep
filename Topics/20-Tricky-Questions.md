@@ -1,6 +1,6 @@
 # 20 — Tricky and Confusing Questions
 
-> **How to use this page:** These are the questions where you know the topic, but still give the wrong answer. Read the code, say your answer out loud, and only then open the answer. Every Java output and compile error on this page was checked by running the code on Java 25.
+> **How to use this page:** These are the questions where you know the topic, but still give the wrong answer. Read the code, say your answer out loud, and only then open the answer. Every Java output and compile error on this page was checked by running the code on Java 25, every JavaScript output in Node.js, and every Git answer in a real repository.
 
 ---
 
@@ -39,6 +39,13 @@ Topic 21, Coding Problems, Part 4 has 20 more predict-the-output problems, like 
 - Streams are lazy, and they never change their source
 - `@Transactional` works only through the proxy: a public method, called from another bean. It rolls back only for unchecked exceptions that come out of the method
 - In SQL, nothing is equal to NULL. Use IS NULL and NOT EXISTS, and keep LEFT JOIN conditions in ON
+- A JWT stays valid until it expires, so logout and role changes need extra work. A random key at startup breaks every token after a restart
+- Retries need idempotency, timeouts must get shorter deeper in the chain, and `@Transactional` never crosses services
+- In Kafka, the key decides the partition, so changing the partition count breaks the order. Consumers must be idempotent
+- A plain Redis `SET` removes the TTL. Update the database first, then delete the cache key
+- Inside a container, `localhost` is the container itself. Keep data in volumes
+- `.gitignore` doesn't affect files that are already tracked. Revert pushed commits, don't reset them
+- In JavaScript, use `let`, `===` and a compare function for `sort`. In React, use the updater form of setState and never mutate state
 
 ---
 
@@ -1167,3 +1174,384 @@ public List<Order> list(@RequestParam String status) {
 ```
 
 **Answer:** A call to `/orders` without `status` returns `400 Bad Request`, with a `MissingServletRequestParameterException`. The method is never called. `@RequestParam` is required by default. Use `@RequestParam(required = false)`, an `Optional<String>`, or `defaultValue = "OPEN"`.
+
+### JWT
+
+**⭐ Q79. The user logged out, but the old token still works. Why?**
+
+**Answer:** A JWT is stateless. The server doesn't store it. It only checks the signature and the expiry time. So logout on the frontend just deletes the token from the browser. If someone copied the token before that, it stays valid until it expires. To really cut it off, keep access tokens short, like 15 minutes. On logout, put the token's id (`jti`) in a blocklist in Redis until it expires, and delete the user's refresh token in the database.
+
+**⭐ Q80. We made a user ADMIN, but the API still returns 403. Why?**
+
+**Answer:** The roles are written inside the token when it is created. The user's old token still says `ROLE_USER`, and the server trusts the token, not the database. The new role shows up only after the user gets a new token, by logging in again or through a refresh. If role changes must work at once, load the roles from the database or a cache on each request, or keep access tokens short.
+
+**⭐ Q81. After every restart, all users get 401. Why?**
+
+```java
+private final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+```
+
+**Answer:** This line creates a new random key every time the application starts. Tokens signed before the restart were signed with the old key, so the signature check fails, and everyone gets 401. The same problem happens with two instances behind a load balancer, because each instance has its own random key. Load one fixed secret from configuration or a secrets manager, so every instance and every restart uses the same key.
+
+**⭐ Q82. Anyone can read the JWT payload. Can a user change the role to ADMIN?**
+
+**Answer:** The user can decode the payload with Base64, change `"role":"USER"` to `"ADMIN"`, and encode it again. But the signature was made from the original header and payload, with the server's secret. When the payload changes, the signature no longer matches, and the server rejects the token with 401. This works only if the server verifies the signature every time. Never accept a token with `"alg":"none"`, and never just decode the payload without verifying it.
+
+### Microservices
+
+**⭐ Q83. We added a retry on the payment call. Now some customers are charged twice. Why?**
+
+**Answer:** A timeout doesn't mean the call failed. The payment service may have charged the card, and only the response was slow or lost. The retry then sends the same payment again. Retries are safe only for idempotent calls. For a POST like a payment, send an idempotency key, like the order id, in a header. The payment service stores the key, and for a repeated key, it returns the first result instead of charging again.
+
+**⭐ Q84. Service B is back up, but service A still gets the fallback. Why?**
+
+**Answer:** The circuit breaker is in the OPEN state. While it is open, it doesn't call B at all, and it returns the fallback right away. It stays open for the configured wait time. In Resilience4j, that is `waitDurationInOpenState`, 60 seconds by default. After that, it goes to HALF_OPEN and lets a few test calls through. If they succeed, it closes, and normal calls start again. So A recovers a little after B, not at the same moment.
+
+**⭐ Q85. A calls B with a 5-second timeout, and B calls C with a 10-second timeout. What goes wrong?**
+
+**Answer:** When C is slow, A gives up after 5 seconds and shows an error, and maybe retries. But B is still waiting for C, and it may finish the work after A has already given up. So the user sees a failure while the work actually happened, and a retry from A can do it twice. Timeouts must get shorter as you go deeper. B's timeout for C should be less than A's timeout for B.
+
+**⭐ Q86. We call other services inside a @Transactional method. Are their changes rolled back too?**
+
+```java
+@Transactional
+public void placeOrder(Order order) {
+    orderRepository.save(order);
+    inventoryClient.reduceStock(order);
+    paymentClient.charge(order);
+}
+```
+
+**Answer:** No. If `charge` fails, the order insert is rolled back, but the stock that the inventory service already reduced is not. `@Transactional` covers only this service's own database. The inventory service committed its change in its own database. Across services, you need a Saga, where each step has a compensating action, like "add the stock back", which runs when a later step fails.
+
+**Q87. Service B was stopped, but A keeps calling the dead instance for a while. Why?**
+
+**Answer:** Eureka removes an instance only when its lease expires. An instance sends a heartbeat every 30 seconds, and after about 90 seconds without one, Eureka removes it. Also, each client keeps its own copy of the registry and refreshes it every 30 seconds. So after a crash, clients can keep calling the dead instance for a minute or two. A graceful shutdown tells Eureka at once. Retries on another instance and a circuit breaker cover the rest of the gap.
+
+### Kafka
+
+**⭐ Q88. We increased partitions from 3 to 6. Now orders of the same customer are processed out of order. Why?**
+
+**Answer:** The default partitioner picks the partition from the hash of the key, modulo the number of partitions. When the number of partitions changes, the same key maps to a different partition. The old messages of that customer are still in the old partition, and the new ones go to the new partition. Two consumers process them in parallel, so the order breaks. For keyed topics, choose enough partitions at the start, and avoid changing the count later.
+
+**⭐ Q89. A topic has 3 partitions. Who gets the messages?**
+
+**Answer:**
+
+- One group with 5 consumers: only 3 consumers work, one per partition. The other 2 sit idle.
+- Two groups with one consumer each: both consumers get **every** message.
+
+Inside one group, each partition goes to only one consumer, so a message is processed once per group. Different groups are independent, and each group reads the whole topic. "A message is read by only one consumer" is true only inside a group.
+
+**⭐ Q90. With auto commit, can a message be lost or processed twice?**
+
+**Answer:** Both can happen. With the plain Kafka consumer, `enable.auto.commit` is true by default, and the offsets are committed every 5 seconds inside `poll()`, whether your work is finished or not. If you hand the messages to other threads, the next `poll()` can commit them before those threads finish, and a crash then loses them. If the app crashes in the middle of processing, the messages since the last commit are processed again after a restart. Spring Kafka turns auto commit off by default and commits after your listener returns, so there you mainly get duplicates, not loss. That is why consumers must be idempotent.
+
+**⭐ Q91. A message keeps failing. What does Spring Kafka do by default?**
+
+**Answer:** The `DefaultErrorHandler` retries it 9 more times with no delay, so 10 attempts in total. Then it logs the error and moves on to the next message. The failed message is skipped, and nothing keeps it. To keep it, configure a `DeadLetterPublishingRecoverer`, which sends it to a dead letter topic (`orders.DLT` for the topic `orders`), and add a back-off with a delay between the retries.
+
+**⭐ Q92. We set acks=all. Can we still lose data?**
+
+**Answer:** Yes, if `min.insync.replicas` is 1. `acks=all` waits only for the replicas that are in sync right now. If the followers fall behind and drop out of the in-sync list, only the leader is left, so `acks=all` behaves like `acks=1`. If the leader then dies, the message is lost. For safety, use a replication factor of 3 and `min.insync.replicas=2`. Then a write fails with an error, instead of being lost, when not enough replicas are in sync.
+
+**Q93. The consumer keeps reprocessing the same messages, and the logs show rebalancing again and again. Why?**
+
+**Answer:** Processing one batch takes longer than `max.poll.interval.ms`, which is 5 minutes by default. Kafka thinks the consumer is dead, removes it from the group and starts a rebalance. The offsets of that batch were not committed, so the same messages are processed again, and the same thing repeats. Make the processing faster, reduce `max.poll.records` so each batch is smaller, or increase `max.poll.interval.ms`.
+
+### Redis
+
+**⭐ Q94. The key had a 60-second TTL. After an update, it never expires. Why?**
+
+```
+SET otp:9876 1234 EX 60
+SET otp:9876 5678
+```
+
+**Answer:** A plain `SET` on an existing key removes its old TTL, so the key now lives forever. Pass the expiry again, `SET otp:9876 5678 EX 60`, or use `SET ... KEEPTTL` in Redis 6 and newer. In Spring, `opsForValue().set(key, value)` without a timeout does the same thing, so use `set(key, value, Duration.ofSeconds(60))`. Commands that change the value in place, like `INCR`, keep the TTL.
+
+**⭐ Q95. A user was not found and then registered, but the API still says "not found". Why?**
+
+```java
+@Cacheable("users")
+public User findByEmail(String email) {
+    return userRepository.findByEmail(email).orElse(null);
+}
+```
+
+**Answer:** The first call returned null, and Spring's Redis cache stores null values by default. So the "not found" result stays in the cache until its TTL ends, even after the user registers. Use `@Cacheable(value = "users", unless = "#result == null")`, or evict the cache entry when a user registers.
+
+**⭐ Q96. Should we update the cache or delete it? In which order?**
+
+**Answer:** Update the database first, and then **delete** the cache key. Don't write the new value into the cache yourself. If you write the cache first and the database update fails, the cache holds data that was never saved. If two requests update at the same time, they can write the cache in the wrong order and leave old data in it. Deleting is safer, because the next read loads the fresh value from the database. A short TTL is the last safety net.
+
+**Q97. Why is KEYS * dangerous in production?**
+
+**Answer:** Redis runs commands on one thread. `KEYS *` goes through every key in one go, and with millions of keys, it can block Redis for seconds. During that time, every other request waits, including the cache reads and the locks. Use `SCAN` with a pattern. It returns the keys in small batches, so other commands can run in between.
+
+**Q98. Why can't I find my key in redis-cli?**
+
+**Answer:** Spring's `RedisTemplate` uses Java serialization by default. So a key you saved as `user:1` is stored as bytes like `\xac\xed\x00\x05t\x00\x06user:1`, and `GET user:1` in redis-cli finds nothing. Java serialization also breaks when the class changes. Use `StringRedisTemplate`, or set a `StringRedisSerializer` for the keys and a JSON serializer for the values.
+
+**Q99. Redis is a cache, so it removes old keys when the memory is full. True?**
+
+**Answer:** Not by default. The default `maxmemory-policy` is `noeviction`. When Redis reaches its `maxmemory` limit, it doesn't delete anything, and write commands fail with an "OOM command not allowed" error. For a cache, set a policy like `allkeys-lru`, and put a TTL on the cache keys.
+
+### System Design
+
+**⭐ Q100. We added 5 more app servers, but the site is still slow. Why?**
+
+**Answer:** More app servers help only if the app servers were the bottleneck. Most often, the database is the bottleneck: slow queries, missing indexes, or too few connections. Now 5 more servers send even more queries to the same database. Find the real bottleneck first, with metrics and the slow query log. Then fix it, with indexes, a cache, read replicas or connection pool tuning.
+
+**⭐ Q101. Two services each have 99.9% availability. The order flow needs both. What is the availability of the flow?**
+
+**Answer:** About 99.8%, because 0.999 × 0.999 = 0.998. When a flow needs both services, their downtimes add up. 99.9% is about 8.8 hours of downtime a year, and 99.8% is about 17.5 hours. 99.99% is only about 53 minutes a year. So every extra service in a chain lowers the availability, and that is why we use timeouts, fallbacks and async calls.
+
+**Q102. Our database is a single MySQL server. Is it CP or AP?**
+
+**Answer:** CAP talks about a system spread over many nodes, when the network between them breaks. A single server has no network between nodes, so CAP doesn't really apply. It is simply down when the server is down. Also, "CA" is not a real choice for a distributed system, because network partitions will happen, and then you must pick C or A.
+
+**Q103. We sharded the users table. Why do we get duplicate ids?**
+
+**Answer:** Each shard has its own auto-increment counter, so every shard creates id 1, 2, 3 and so on. Use ids that are unique across shards: a UUID, a Snowflake-style id made from the time, a machine id and a counter, or a separate id range for each shard.
+
+### Spring AI
+
+**⭐ Q104. The same prompt gives a different answer each time. Is it a bug?**
+
+**Answer:** No. An LLM picks each next word with some randomness, and the temperature controls how much. A higher temperature gives more varied answers. For tasks that need stable output, like extraction or classification, set the temperature to 0 or close to it. Even then, the output is not 100% guaranteed to be the same, so validate structured output in code.
+
+**⭐ Q105. We changed the embedding model, and now the search returns rubbish. Why?**
+
+**Answer:** Each embedding model has its own vector space, and often a different number of dimensions. Vectors from model A can't be compared with vectors from model B. The old documents in the vector store were embedded with the old model, and the new questions use the new model. Re-embed all the documents with the new model, and always use the same model for documents and questions.
+
+**⭐ Q106. Does the LLM remember what the user said in the last message?**
+
+**Answer:** No. The LLM API is stateless. Each call knows only what you send in that call. A chat feels like memory because the app sends the earlier messages again with every request. In Spring AI, you add chat memory, for example with `MessageChatMemoryAdvisor`, which stores the conversation and adds it to each prompt. Because the history is sent every time, long chats cost more tokens, so old messages must be trimmed or summarized.
+
+**Q107. The answer is in our documents, but RAG still says "I don't know". Why?**
+
+**Answer:** The retrieval step didn't find the right chunk. Common causes are chunks that are too big, so the meaning gets mixed, or too small, so the answer is cut in half (use some overlap), a `topK` that is too low or a similarity threshold that is too strict, and a question that uses different words than the document. First check which chunks were actually retrieved, before you blame the LLM.
+
+### Docker and Kubernetes
+
+**⭐ Q108. Spring Boot in a container can't connect to MySQL at localhost:3306. Why?**
+
+**Answer:** Inside a container, `localhost` means the container itself, not your machine. MySQL is not running inside the app's container, so the connection is refused. In Docker Compose, use the service name as the host, like `jdbc:mysql://mysql:3306/app`. To reach a database on your own machine from Docker Desktop, use `host.docker.internal`.
+
+**⭐ Q109. Is the data lost when a container stops?**
+
+**Answer:**
+
+- `docker stop` and then `docker start`: the data is still there. The container's files survive a restart.
+- `docker rm`, or `docker compose down`: the container and its files are deleted.
+- Data in a **volume** survives both. But `docker compose down -v` deletes the named volumes too.
+
+So always keep database data in a volume.
+
+**⭐ Q110. Every small code change makes the Docker build download all the dependencies again. Why?**
+
+```dockerfile
+COPY . .
+RUN mvn package
+```
+
+**Answer:** Docker caches each step, and it reuses the cache only if the files copied before that step didn't change. `COPY . .` copies the source code too, so any code change breaks the cache, and Maven downloads everything again. Copy `pom.xml` first and download the dependencies, and copy the source code after that:
+
+```dockerfile
+COPY pom.xml .
+RUN mvn dependency:go-offline
+COPY src ./src
+RUN mvn package
+```
+
+**Q111. The container starts and stops right away. Why?**
+
+**Answer:** A container lives only as long as its main process. When the main command finishes, the container exits. This happens when `CMD` runs a script that starts the app in the background and then ends, or when the app crashes at startup. Run the app in the foreground as the main process, for example `ENTRYPOINT ["java", "-jar", "app.jar"]`, and check `docker logs <container>` for a crash.
+
+**⭐ Q112. The pod keeps restarting, even though the app is fine. Why?**
+
+**Answer:** Most often, the liveness probe fails while the app is still starting. A Spring Boot app may need 60 seconds to start, but the liveness probe starts checking after 10 seconds, fails a few times, and Kubernetes restarts the container. Then it starts again, and this repeats. Add a `startupProbe`, or a bigger `initialDelaySeconds`, so the liveness checks begin only after startup. Also, don't make liveness depend on the database. If the database is down, restarting your app doesn't help.
+
+**Q113. We deleted a pod with kubectl, and it came back. Why?**
+
+**Answer:** The pod was created by a Deployment, through a ReplicaSet. Their job is to keep the number of pods equal to `replicas`. When a pod disappears, they create a new one. To really stop the pods, scale the Deployment to 0, or delete the Deployment.
+
+### Git and Linux
+
+**⭐ Q114. I pushed a bad commit to main. Should I use reset or revert?**
+
+**Answer:** Use `git revert`. It creates a new commit that undoes the bad one, and the history stays the same, so it is safe on a shared branch. `git reset --hard HEAD~1` removes the commit only from your local branch. Then a normal push is rejected, and a force push rewrites history that your teammates already have, which breaks their branches. Use reset only for commits that you haven't pushed.
+
+**⭐ Q115. I added `*.log` to .gitignore, but Git still shows app.log as changed. Why?**
+
+**Answer:** `.gitignore` works only for files that are not tracked yet. app.log was already committed, so Git keeps tracking it. Remove it from tracking, without deleting it from the disk, with `git rm --cached app.log`, and then commit. After that, the ignore rule works.
+
+**Q116. I made commits in a "detached HEAD" state and switched back to main. Are they lost?**
+
+**Answer:** Not yet. They are not on any branch, but `git reflog` still lists them. Find the commit id there, and create a branch on it: `git branch fix-work <commit-id>`. Git deletes such unreachable commits after some time, so do it soon. To avoid this, create a branch before you commit: `git switch -c my-branch`.
+
+**⭐ Q117. I deleted a huge log file, but the disk is still full. Why?**
+
+**Answer:** The Java process still has the file open. On Linux, `rm` removes only the file's name. The space is freed only when no process has the file open, so the app keeps writing into a file that you can't see anymore. Empty the file instead of deleting it, with `> app.log` or `truncate -s 0 app.log`, or restart the app. `lsof | grep deleted` shows such files. In the long run, configure log rotation in Logback.
+
+**Q118. I started the app with `java -jar app.jar &`, and it stopped when I closed the terminal. Why?**
+
+**Answer:** When the terminal closes, the shell sends a hangup signal (SIGHUP) to its jobs, and the app stops. `&` only runs it in the background. Use `nohup java -jar app.jar > app.log 2>&1 &`, or better, run the app as a systemd service, which also restarts it after a crash or a reboot.
+
+### JavaScript
+
+**⭐ Q119. What does this print?**
+
+```javascript
+for (var i = 0; i < 3; i++) {
+    setTimeout(() => console.log(i), 0);
+}
+for (let j = 0; j < 3; j++) {
+    setTimeout(() => console.log(j), 0);
+}
+```
+
+**Answer:** `3 3 3`, and then `0 1 2`.
+
+`var` creates one variable for the whole function. The callbacks run after the loop has finished, and by then `i` is 3, so all three print 3. `let` creates a new `j` for each round of the loop, so each callback keeps its own value. This is a closure question. Use `let` and `const`, and avoid `var`.
+
+**⭐ Q120. In what order does this print?**
+
+```javascript
+console.log('1');
+setTimeout(() => console.log('2'), 0);
+Promise.resolve().then(() => console.log('3'));
+console.log('4');
+```
+
+**Answer:** `1 4 3 2`
+
+First, the normal code runs, so 1 and 4. Then the event loop runs the microtasks, and promise callbacks are microtasks, so 3. Then it takes the next task from the task queue, which is the setTimeout callback, so 2. A timeout of 0 means "as soon as possible after the current work", not "right now".
+
+**⭐ Q121. What do these return?**
+
+```javascript
+0 == ''
+null == undefined
+null === undefined
+[] == false
+NaN === NaN
+'5' + 3
+'5' - 3
+```
+
+**Answer:** `true`, `true`, `false`, `true`, `false`, `'53'`, `2`
+
+`==` converts the types before it compares, so it gives strange results. `===` compares without converting, so always use `===`. `NaN` is not equal to anything, not even to itself, so use `Number.isNaN(x)`. `+` with a string joins text, but `-` converts both sides to numbers.
+
+**Q122. What do these print?**
+
+```javascript
+console.log(typeof null);
+console.log(typeof NaN);
+console.log(typeof []);
+```
+
+**Answer:** `object`, `number`, `object`
+
+`typeof null` is "object" because of an old bug in JavaScript that was never fixed. NaN means "not a number", but its type is number. An array is an object, so use `Array.isArray(x)` to check for an array.
+
+**⭐ Q123. Why is this sort wrong?**
+
+```javascript
+console.log([10, 9, 1, 100].sort());
+```
+
+**Answer:** It prints `[1, 10, 100, 9]`.
+
+Without a compare function, `sort()` turns the elements into strings and sorts them like text, and "10" comes before "9". For numbers, pass a compare function: `arr.sort((a, b) => a - b)` gives `[1, 9, 10, 100]`. Also, `sort()` changes the original array.
+
+**Q124. Can we change a const object?**
+
+```javascript
+const user = { name: 'Amit' };
+user.name = 'Neha';
+user = {};
+```
+
+**Answer:** `user.name = 'Neha'` works. `user = {}` throws `TypeError: Assignment to constant variable.`
+
+`const` is like `final` in Java. It locks the variable, not the object. To make the object itself read-only, use `Object.freeze(user)`.
+
+**Q125. Why doesn't the arrow function print the name?**
+
+```javascript
+const user = {
+    name: 'Shivam',
+    regular() { return this.name; },
+    arrow: () => this.name,
+};
+console.log(user.regular());
+console.log(user.arrow());
+```
+
+**Answer:** `user.regular()` prints `Shivam`. `user.arrow()` doesn't. It prints `undefined`, or an empty string in a browser.
+
+A normal function gets its `this` from how it is called, so in `user.regular()`, `this` is `user`. An arrow function has no `this` of its own. It takes `this` from the code around it, and that is not the object. So don't use arrow functions as object methods. Arrow functions are good for callbacks, where you want to keep the outer `this`.
+
+### React
+
+**⭐ Q126. The button should add 3. Why does it add only 1?**
+
+```javascript
+const [count, setCount] = useState(0);
+
+function addThree() {
+    setCount(count + 1);
+    setCount(count + 1);
+    setCount(count + 1);
+}
+```
+
+**Answer:** In this render, `count` is a fixed value, 0. All three calls say "set it to 0 + 1", so the result is 1. Also, `console.log(count)` right after `setCount` still shows the old value, because the new value comes only in the next render. Use the updater form, which always gets the latest value: three calls of `setCount(c => c + 1)` give 3.
+
+**⭐ Q127. Why is this counter stuck at 1?**
+
+```javascript
+useEffect(() => {
+    const id = setInterval(() => setCount(count + 1), 1000);
+    return () => clearInterval(id);
+}, []);
+```
+
+**Answer:** The effect runs only once, because of `[]`. The interval callback was created in the first render, where `count` is 0, and it keeps that old value forever. So every second it sets `0 + 1`, which is 1. This is called a stale closure. Use `setCount(c => c + 1)`, which doesn't need `count` at all.
+
+**⭐ Q128. Why does this useEffect run forever?**
+
+```javascript
+const [users, setUsers] = useState([]);
+const filters = { active: true };
+
+useEffect(() => {
+    fetchUsers(filters).then(setUsers);
+}, [filters]);
+```
+
+**Answer:** `filters` is a new object on every render. React compares the dependencies with `Object.is`, so a new object always counts as changed. The effect runs, `setUsers` causes a re-render, a new `filters` object is created, and the effect runs again, forever. Move the object outside the component, wrap it in `useMemo`, or use simple values as dependencies, like `[active]`.
+
+**⭐ Q129. Why doesn't the list update on the screen?**
+
+```javascript
+const [items, setItems] = useState([]);
+
+function add(item) {
+    items.push(item);
+    setItems(items);
+}
+```
+
+**Answer:** `push` changes the same array, and then you pass that same array to `setItems`. React sees the same reference, decides that nothing changed, and skips the re-render. Always create a new array: `setItems([...items, item])`, or `setItems(prev => [...prev, item])`.
+
+**⭐ Q130. Why does the page show a "0"?**
+
+```javascript
+{cart.length && <p>You have {cart.length} items</p>}
+```
+
+**Answer:** When the cart is empty, `cart.length && ...` returns `0`, not false. React doesn't render `false` or `null`, but it does render the number 0, so the page shows "0". Make the condition a real boolean, `{cart.length > 0 && <p>...</p>}`, or use a ternary.
