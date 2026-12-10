@@ -1,4 +1,4 @@
-# 09 — Spring Security and JWT
+# 12 — Spring Security and JWT
 
 > **How to use this page:** Read Part 1 slowly and understand it. Then practise the Part 2 answers by saying them out loud.
 

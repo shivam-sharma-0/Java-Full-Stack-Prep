@@ -8,27 +8,34 @@ Questions with ⭐ are asked most often. If you have little time, learn only the
 
 ## Topics
 
+The topics are in the same order as the interview. HR calls first and schedules the interview, so HR comes first. Then the technical rounds, from Core Java up to system design. Coding, the project walkthrough and mock interviews come at the end.
+
 | # | Topic | What's inside |
 |---|---|---|
-| 01 | [Core Java](01-Core-Java.md) | OOP, String, exceptions, static and final, JVM memory, garbage collection |
-| 02 | [Java 8 Features](02-Java8-Features.md) | Lambda, functional interfaces, Streams, Collectors, Optional, Date and Time |
-| 03 | [Collections](03-Collections.md) | List, Set, Map, **how HashMap works**, ConcurrentHashMap, Comparator |
-| 04 | [Multithreading](04-Multithreading-Concurrency.md) | Threads, synchronized, volatile, ExecutorService, CompletableFuture |
-| 05 | [SOLID and Design Patterns](05-SOLID-Design-Patterns.md) | SOLID, Singleton, Factory, Builder, Strategy, Proxy |
-| 06 | [Spring Core and Spring Boot](06-Spring-Core-and-Boot.md) | IoC and DI, beans, auto-configuration, **@Transactional**, @Async, AOP |
-| 07 | [JPA and Hibernate](07-JPA-Hibernate.md) | Entities, relationships, **N+1 problem**, lazy and eager loading, locking |
-| 08 | [REST API](08-REST-API.md) | REST rules, HTTP methods, status codes, Feign and WebClient |
-| 09 | [Spring Security and JWT](09-Spring-Security-JWT.md) | Filter chain, **JWT flow**, OAuth2, CORS and CSRF, BCrypt |
-| 10 | [Microservices](10-Microservices.md) | Gateway, Eureka, circuit breaker, Saga, outbox |
-| 11 | [Kafka](11-Kafka.md) | Topic, partition, offset, consumer groups, **request-reply** |
-| 12 | [Redis, Caching and Real-time](12-Redis-Caching-Realtime.md) | Redis, caching, distributed lock, WebSocket vs polling vs SSE |
-| 13 | [SQL and Database](13-SQL-Database.md) | Joins, window functions, indexes, ACID, common queries |
-| 14 | [System Design Basics](14-System-Design-Basics.md) | Scaling, caching, CAP, and the design of PLMS and the bidding system |
-| 15 | [Docker, Kubernetes, Git and Linux](15-Docker-Kubernetes-Git-Linux.md) | Docker, Kubernetes, CI/CD, Git, Linux commands |
-| 16 | [React](16-React.md) | Hooks, state, Context, React Query, performance |
-| 17 | [HR and Behavioural](17-HR-Behavioural.md) | HR questions, STAR method, salary, English tips |
-| 18 | [Java 8 to 25](18-Java-Versions-8-to-25.md) | Which feature came in which version, and what problem it solved |
-| 19 | [Coding Problems](19-Coding-Problems.md) | **All coding in one place:** 115 problems (strings, arrays, streams, linked list, tree, design coding, predict the output) |
+| 01 | [HR and Behavioural](01-HR-Behavioural.md) | HR screening, **notice period**, CTC, offer stage, STAR method, English tips |
+| 02 | [Core Java](02-Core-Java.md) | OOP, String, exceptions, static and final, JVM memory, garbage collection |
+| 03 | [Java 8 Features](03-Java8-Features.md) | Lambda, functional interfaces, Streams, Collectors, Optional, Date and Time |
+| 04 | [Java 8 to 25](04-Java-Versions-8-to-25.md) | Which feature came in which version, and what problem it solved |
+| 05 | [Collections](05-Collections.md) | List, Set, Map, **how HashMap works**, ConcurrentHashMap, Comparator |
+| 06 | [Multithreading](06-Multithreading-Concurrency.md) | Threads, synchronized, volatile, ExecutorService, CompletableFuture |
+| 07 | [SOLID and Design Patterns](07-SOLID-Design-Patterns.md) | SOLID, Singleton, Factory, Builder, Strategy, Proxy |
+| 08 | [SQL and Database](08-SQL-Database.md) | Joins, window functions, indexes, ACID, common queries |
+| 09 | [Spring Core and Spring Boot](09-Spring-Core-and-Boot.md) | IoC and DI, beans, auto-configuration, **@Transactional**, @Async, AOP |
+| 10 | [JPA and Hibernate](10-JPA-Hibernate.md) | Entities, relationships, **N+1 problem**, lazy and eager loading, locking |
+| 11 | [REST API](11-REST-API.md) | REST rules, HTTP methods, status codes, Feign and WebClient |
+| 12 | [Spring Security and JWT](12-Spring-Security-JWT.md) | Filter chain, **JWT flow**, OAuth2, CORS and CSRF, BCrypt |
+| 13 | [Microservices](13-Microservices.md) | Gateway, Eureka, circuit breaker, Saga, outbox |
+| 14 | [Kafka](14-Kafka.md) | Topic, partition, offset, consumer groups, **request-reply** |
+| 15 | [Redis, Caching and Real-time](15-Redis-Caching-Realtime.md) | Redis, caching, distributed lock, WebSocket vs polling vs SSE |
+| 16 | [System Design Basics](16-System-Design-Basics.md) | Scaling, caching, CAP, and the design of PLMS and the bidding system |
+| 17 | [Spring AI and RAG](17-Spring-AI-RAG.md) | Spring AI, embeddings, vector stores, RAG, function calling |
+| 18 | [Docker, Kubernetes, Git and Linux](18-Docker-Kubernetes-Git-Linux.md) | Docker, Kubernetes, CI/CD, Git, Linux commands |
+| 19 | [React](19-React.md) | Hooks, state, Context, React Query, performance |
+| 20 | [Tricky and Confusing Questions](20-Tricky-Questions.md) | **78 questions you know but still get wrong:** String immutability, wrappers, overloading, collections, streams, threads, **@Transactional**, JPA, SQL NULL traps |
+| 21 | [Coding Problems](21-Coding-Problems.md) | **All coding in one place:** 115 problems (strings, arrays, streams, linked list, tree, design coding, predict the output) |
+| 22 | [DSA: Trees, Graphs and DP](22-DSA-Patterns-Advanced.md) | Linked list, trees, BST, graphs, topological sort, DP, greedy, backtracking |
+| 23 | [Project Walkthrough](23-Project-Walkthrough.md) | How to explain your project, request flow, deep-dive answers |
+| 24 | [Mock Interviews](24-Mock-Interviews.md) | Two full mock interviews, technical and HR |
 
 Your project scripts (introduction, PLMS, LBMS, Rendra) are here: [My Projects](../Interview-Scripts.md).
 
@@ -40,15 +47,18 @@ Every day, study **2 topics**, and spend **15 minutes** saying your project scri
 
 | Day | Topics |
 |---|---|
-| 1 | 01 Core Java + 03 Collections |
-| 2 | 02 Java 8 + 18 Java 8 to 25 + 19 Coding (stream problems) |
-| 3 | 06 Spring Boot + 07 JPA |
-| 4 | 08 REST + 09 Security and JWT |
-| 5 | 10 Microservices + 11 Kafka |
-| 6 | 04 Multithreading + 12 Redis and Real-time |
-| 7 | 13 SQL + 19 Coding (arrays, strings, predict the output) |
-| 8 | 05 SOLID and Patterns + 14 System Design |
-| 9 | 15 Docker and Git + 16 React + 17 HR + 19 Coding (linked list, tree, design coding) |
+| 1 | 01 HR and Behavioural + 02 Core Java |
+| 2 | 03 Java 8 + 04 Java 8 to 25 + 21 Coding (stream problems) |
+| 3 | 05 Collections + 06 Multithreading + 21 Coding (arrays, strings) |
+| 4 | 07 SOLID and Patterns + 08 SQL + 21 Coding (predict the output) |
+| 5 | 09 Spring Boot + 10 JPA |
+| 6 | 11 REST + 12 Security and JWT |
+| 7 | 13 Microservices + 14 Kafka |
+| 8 | 15 Redis and Real-time + 16 System Design |
+| 9 | 17 Spring AI + 18 Docker and Git + 19 React |
+| 10 | 20 Tricky Questions + 21 Coding (linked list, tree, design coding) |
+| 11 | 22 DSA + 23 Project Walkthrough |
+| 12 | 24 Mock Interviews + revise all ⭐ questions |
 
 **Start mock interviews after day 3.** Practise on the topics you have already studied.
 

@@ -162,11 +162,17 @@ code[class*="language-"],.art pre code{font-family:var(--mono);font-size:13.5px;
 .qa{border:1px solid var(--bd);border-radius:var(--rad);margin:0 0 12px;overflow:hidden;transition:.2s}
 .qa:hover{border-color:var(--bd2)}
 .qa.star{border-left:3px solid var(--star)}
-.qa summary{padding:18px 22px;cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;align-items:flex-start;gap:14px;transition:.15s;user-select:none}
-.qa summary::-webkit-details-marker{display:none}
-.qa summary::before{content:"\25B8";font-size:12px;color:var(--ac);margin-top:3px;transition:transform .2s;flex-shrink:0}
-.qa[open] summary::before{transform:rotate(90deg)}
-.qa summary:hover{background:var(--ac3)}
+.qa>summary{padding:18px 22px;cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;align-items:flex-start;gap:14px;transition:.15s;user-select:none}
+.qa>summary::-webkit-details-marker{display:none}
+.qa>summary::before{content:"\25B8";font-size:12px;color:var(--ac);margin-top:3px;transition:transform .2s;flex-shrink:0}
+.qa[open]>summary::before{transform:rotate(90deg)}
+.qa>summary:hover{background:var(--ac3)}
+.qa-a details.ans{margin-top:16px;border:1px dashed var(--bd2);border-radius:10px;padding:0 16px}
+.qa-a details.ans>summary{cursor:pointer;padding:10px 0;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ac);list-style:none;user-select:none}
+.qa-a details.ans>summary::-webkit-details-marker{display:none}
+.qa-a details.ans>summary::before{content:"\25B8  "}
+.qa-a details.ans[open]>summary::before{content:"\25BE  "}
+.qa-a details.ans[open]{padding-bottom:14px}
 .qa-a{padding:0 22px 22px;border-top:1px solid var(--bd);animation:slideUp .25s ease}
 @keyframes slideUp{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 .qa-a p{margin:16px 0 0;font-size:15px}
@@ -231,7 +237,7 @@ footer{border-top:1px solid var(--bd);padding:32px 24px 56px;text-align:center;f
   .art p,.art li{font-size:14.5px}
   pre[class*="language-"],.art pre{padding:14px 16px;font-size:12.5px;border-radius:10px}
   code[class*="language-"],.art pre code{font-size:12.5px}
-  .qa summary{padding:14px 16px;font-size:14px;gap:10px}
+  .qa>summary{padding:14px 16px;font-size:14px;gap:10px}
   .qa-a{padding:0 16px 16px}
   .qa-a p{font-size:14px}
   .tn{gap:10px}
@@ -265,9 +271,9 @@ footer{border-top:1px solid var(--bd);padding:32px 24px 56px;text-align:center;f
     <div class="hero-t">
       <div class="sub"><span>$</span> java --interview-prep</div>
       <h1>Learn Java Backend<br>by <em>Seeing It Work</em></h1>
-      <p class="desc">23 topics with animated diagrams that show how things work inside. HashMap buckets, JVM memory, Kafka partitions, Spring AI, DSA patterns — see it, then answer 500+ interview questions.</p>
+      <p class="desc">24 topics with animated diagrams that show how things work inside. HashMap buckets, JVM memory, Kafka partitions, Spring AI, DSA patterns — see it, then answer 900+ interview questions, including the tricky ones.</p>
       <div class="btns">
-        <a class="bt bt1" href="#/topic/01-Core-Java">&#9654; Start Learning</a>
+        <a class="bt bt1" href="#/topic/01-HR-Behavioural">&#9654; Start Learning</a>
         <button class="bt bt2" onclick="rand()">Random Topic</button>
         <a class="bt bt2" href="#/scripts">Interview Scripts</a>
       </div>
@@ -277,10 +283,10 @@ footer{border-top:1px solid var(--bd);padding:32px 24px 56px;text-align:center;f
 
   <div class="status reveal">
     <span><span class="pulse"></span> ready</span><span class="s">|</span>
-    <span>topics <strong>23</strong></span><span class="s">|</span>
-    <span>questions <strong>500+</strong></span><span class="s">|</span>
-    <span>plan <strong>11 days</strong></span><span class="s">|</span>
-    <span>done <strong id="dc">0</strong>/23</span>
+    <span>topics <strong>24</strong></span><span class="s">|</span>
+    <span>questions <strong>900+</strong></span><span class="s">|</span>
+    <span>plan <strong>12 days</strong></span><span class="s">|</span>
+    <span>done <strong id="dc">0</strong>/24</span>
   </div>
 
   <section class="sec reveal">
@@ -289,8 +295,8 @@ footer{border-top:1px solid var(--bd);padding:32px 24px 56px;text-align:center;f
   </section>
 
   <section class="sec reveal">
-    <div class="sec-h"><h2 class="sec-t">9-Day Study Plan</h2></div>
-    <p style="color:var(--fg2);font-size:14px;margin-bottom:20px">2 topics/day + 15 min speaking project scripts. Start mocks after day 3. Days 10-11 for AI & advanced prep.</p>
+    <div class="sec-h"><h2 class="sec-t">12-Day Study Plan</h2></div>
+    <p style="color:var(--fg2);font-size:14px;margin-bottom:20px">Same order as the interview: HR first, then the technical rounds. 2 topics/day + 15 min speaking project scripts. Start mocks after day 3.</p>
     <div class="pgrid" id="pl"></div>
   </section>
 </div>
@@ -302,7 +308,7 @@ footer{border-top:1px solid var(--bd);padding:32px 24px 56px;text-align:center;f
     <div class="tv-meta" id="tm"></div>
     <div class="tv-acts">
       <button class="bt bt1" id="bd" onclick="tglDone()">Mark complete</button>
-      <button class="bt bt2" id="ba" onclick="tglAll()">Hide all answers</button>
+      <button class="bt bt2" id="ba" onclick="tglAll()">Show all answers</button>
     </div>
   </div>
   <article class="art" id="tc"></article>
@@ -325,48 +331,50 @@ footer{border-top:1px solid var(--bd);padding:32px 24px 56px;text-align:center;f
 
 <script>
 const D=[
-  {id:'01',f:'01-Core-Java.md',t:'Core Java',d:'OOP, String, exceptions, static/final, JVM memory, GC',c:'Java Core',m:'45 min',l:'Foundation'},
-  {id:'02',f:'02-Java8-Features.md',t:'Java 8 Features',d:'Lambda, Streams, Collectors, Optional, Date/Time API',c:'Java Core',m:'40 min',l:'Foundation'},
-  {id:'03',f:'03-Collections.md',t:'Collections',d:'List, Set, Map, HashMap internals, ConcurrentHashMap',c:'Java Core',m:'45 min',l:'Foundation'},
-  {id:'04',f:'04-Multithreading-Concurrency.md',t:'Multithreading',d:'Threads, synchronized, volatile, ExecutorService, CompletableFuture',c:'Java Core',m:'40 min',l:'Intermediate'},
-  {id:'05',f:'05-SOLID-Design-Patterns.md',t:'SOLID & Patterns',d:'SOLID principles, Singleton, Factory, Builder, Strategy, Proxy',c:'Java Core',m:'40 min',l:'Intermediate'},
-  {id:'06',f:'06-Spring-Core-and-Boot.md',t:'Spring Core & Boot',d:'IoC/DI, beans, auto-config, @Transactional, @Async, AOP',c:'Spring',m:'50 min',l:'Core'},
-  {id:'07',f:'07-JPA-Hibernate.md',t:'JPA & Hibernate',d:'Entities, N+1 problem, lazy/eager, locking, relationships',c:'Spring',m:'45 min',l:'Core'},
-  {id:'08',f:'08-REST-API.md',t:'REST API',d:'REST rules, HTTP methods, status codes, Feign, WebClient',c:'Spring',m:'35 min',l:'Core'},
-  {id:'09',f:'09-Spring-Security-JWT.md',t:'Security & JWT',d:'Filter chain, JWT flow, OAuth2, CORS/CSRF, BCrypt',c:'Spring',m:'40 min',l:'Core'},
-  {id:'10',f:'10-Microservices.md',t:'Microservices',d:'Gateway, Eureka, circuit breaker, Saga, outbox pattern',c:'Architecture',m:'45 min',l:'Advanced'},
-  {id:'11',f:'11-Kafka.md',t:'Kafka',d:'Topics, partitions, offsets, consumer groups, request-reply',c:'Architecture',m:'40 min',l:'Advanced'},
-  {id:'12',f:'12-Redis-Caching-Realtime.md',t:'Redis & Caching',d:'Redis, caching patterns, distributed lock, WebSocket/SSE',c:'Architecture',m:'40 min',l:'Advanced'},
-  {id:'13',f:'13-SQL-Database.md',t:'SQL & Database',d:'Joins, window functions, indexes, ACID, common queries',c:'Database',m:'40 min',l:'Core'},
-  {id:'14',f:'14-System-Design-Basics.md',t:'System Design',d:'Scaling, caching, CAP, load balancing, design examples',c:'Architecture',m:'50 min',l:'Advanced'},
-  {id:'15',f:'15-Docker-Kubernetes-Git-Linux.md',t:'Docker & DevOps',d:'Docker, Kubernetes, CI/CD, Git workflows, Linux',c:'DevOps',m:'40 min',l:'Tools'},
-  {id:'16',f:'16-React.md',t:'React',d:'Hooks, state, Context API, React Query, performance',c:'Frontend',m:'35 min',l:'Frontend'},
-  {id:'17',f:'17-HR-Behavioural.md',t:'HR & Behavioural',d:'HR questions, STAR method, salary, English tips',c:'Soft Skills',m:'30 min',l:'Essential'},
-  {id:'18',f:'18-Java-Versions-8-to-25.md',t:'Java 8 to 25',d:'Which feature in which version, what problem it solved',c:'Java Core',m:'30 min',l:'Knowledge'},
-  {id:'19',f:'19-Coding-Problems.md',t:'Coding Problems',d:'115 problems: strings, arrays, streams, trees, predict output',c:'Coding',m:'90 min',l:'Practice'},
-  {id:'20',f:'20-Spring-AI-RAG.md',t:'Spring AI & RAG',d:'Spring AI, embeddings, vector stores, RAG pipeline, function calling',c:'Architecture',m:'45 min',l:'Advanced'},
-  {id:'21',f:'21-DSA-Patterns-Advanced.md',t:'DSA: Trees, Graphs & DP',d:'Linked list, trees, BST, graphs, topological sort, DP, greedy, backtracking',c:'Coding',m:'90 min',l:'Practice'},
-  {id:'22',f:'22-Project-Walkthrough.md',t:'Project Walkthrough',d:'How to explain your project, architecture, request flow, deep-dive answers',c:'Soft Skills',m:'40 min',l:'Essential'},
-  {id:'23',f:'23-Mock-Interviews.md',t:'Mock Interviews',d:'2 full mock interview transcripts — technical + HR, realistic Q&A flow',c:'Soft Skills',m:'60 min',l:'Essential'}
+  {id:'01',f:'01-HR-Behavioural.md',t:'HR & Behavioural',d:'HR screening, notice period, CTC, STAR method, offer stage',c:'Soft Skills',m:'40 min',l:'Essential'},
+  {id:'02',f:'02-Core-Java.md',t:'Core Java',d:'OOP, String, exceptions, static/final, JVM memory, GC',c:'Java Core',m:'45 min',l:'Foundation'},
+  {id:'03',f:'03-Java8-Features.md',t:'Java 8 Features',d:'Lambda, Streams, Collectors, Optional, Date/Time API',c:'Java Core',m:'40 min',l:'Foundation'},
+  {id:'04',f:'04-Java-Versions-8-to-25.md',t:'Java 8 to 25',d:'Which feature in which version, what problem it solved',c:'Java Core',m:'30 min',l:'Knowledge'},
+  {id:'05',f:'05-Collections.md',t:'Collections',d:'List, Set, Map, HashMap internals, ConcurrentHashMap',c:'Java Core',m:'45 min',l:'Foundation'},
+  {id:'06',f:'06-Multithreading-Concurrency.md',t:'Multithreading',d:'Threads, synchronized, volatile, ExecutorService, CompletableFuture',c:'Java Core',m:'40 min',l:'Intermediate'},
+  {id:'07',f:'07-SOLID-Design-Patterns.md',t:'SOLID & Patterns',d:'SOLID principles, Singleton, Factory, Builder, Strategy, Proxy',c:'Java Core',m:'40 min',l:'Intermediate'},
+  {id:'08',f:'08-SQL-Database.md',t:'SQL & Database',d:'Joins, window functions, indexes, ACID, common queries',c:'Database',m:'40 min',l:'Core'},
+  {id:'09',f:'09-Spring-Core-and-Boot.md',t:'Spring Core & Boot',d:'IoC/DI, beans, auto-config, @Transactional, @Async, AOP',c:'Spring',m:'50 min',l:'Core'},
+  {id:'10',f:'10-JPA-Hibernate.md',t:'JPA & Hibernate',d:'Entities, N+1 problem, lazy/eager, locking, relationships',c:'Spring',m:'45 min',l:'Core'},
+  {id:'11',f:'11-REST-API.md',t:'REST API',d:'REST rules, HTTP methods, status codes, Feign, WebClient',c:'Spring',m:'35 min',l:'Core'},
+  {id:'12',f:'12-Spring-Security-JWT.md',t:'Security & JWT',d:'Filter chain, JWT flow, OAuth2, CORS/CSRF, BCrypt',c:'Spring',m:'40 min',l:'Core'},
+  {id:'13',f:'13-Microservices.md',t:'Microservices',d:'Gateway, Eureka, circuit breaker, Saga, outbox pattern',c:'Architecture',m:'45 min',l:'Advanced'},
+  {id:'14',f:'14-Kafka.md',t:'Kafka',d:'Topics, partitions, offsets, consumer groups, request-reply',c:'Architecture',m:'40 min',l:'Advanced'},
+  {id:'15',f:'15-Redis-Caching-Realtime.md',t:'Redis & Caching',d:'Redis, caching patterns, distributed lock, WebSocket/SSE',c:'Architecture',m:'40 min',l:'Advanced'},
+  {id:'16',f:'16-System-Design-Basics.md',t:'System Design',d:'Scaling, caching, CAP, load balancing, design examples',c:'Architecture',m:'50 min',l:'Advanced'},
+  {id:'17',f:'17-Spring-AI-RAG.md',t:'Spring AI & RAG',d:'Spring AI, embeddings, vector stores, RAG pipeline, function calling',c:'Architecture',m:'45 min',l:'Advanced'},
+  {id:'18',f:'18-Docker-Kubernetes-Git-Linux.md',t:'Docker & DevOps',d:'Docker, Kubernetes, CI/CD, Git workflows, Linux',c:'DevOps',m:'40 min',l:'Tools'},
+  {id:'19',f:'19-React.md',t:'React',d:'Hooks, state, Context API, React Query, performance',c:'Frontend',m:'35 min',l:'Frontend'},
+  {id:'20',f:'20-Tricky-Questions.md',t:'Tricky Questions',d:'78 confusing questions: String immutability, @Transactional, overloading, collections, SQL NULL traps',c:'Coding',m:'75 min',l:'Practice'},
+  {id:'21',f:'21-Coding-Problems.md',t:'Coding Problems',d:'115 problems: strings, arrays, streams, trees, predict output',c:'Coding',m:'90 min',l:'Practice'},
+  {id:'22',f:'22-DSA-Patterns-Advanced.md',t:'DSA: Trees, Graphs & DP',d:'Linked list, trees, BST, graphs, topological sort, DP, greedy, backtracking',c:'Coding',m:'90 min',l:'Practice'},
+  {id:'23',f:'23-Project-Walkthrough.md',t:'Project Walkthrough',d:'How to explain your project, architecture, request flow, deep-dive answers',c:'Soft Skills',m:'40 min',l:'Essential'},
+  {id:'24',f:'24-Mock-Interviews.md',t:'Mock Interviews',d:'2 full mock interview transcripts — technical + HR, realistic Q&A flow',c:'Soft Skills',m:'60 min',l:'Essential'}
 ];
 const PL=[
-  {d:1,s:'Core Java + Collections',ids:['01','03']},
-  {d:2,s:'Java 8 + Versions + Coding (streams)',ids:['02','18','19']},
-  {d:3,s:'Spring Boot + JPA',ids:['06','07']},
-  {d:4,s:'REST API + Security & JWT',ids:['08','09']},
-  {d:5,s:'Microservices + Kafka',ids:['10','11']},
-  {d:6,s:'Multithreading + Redis',ids:['04','12']},
-  {d:7,s:'SQL + Coding (arrays, strings)',ids:['13','19']},
-  {d:8,s:'SOLID/Patterns + System Design',ids:['05','14']},
-  {d:9,s:'DevOps + React + HR + Coding',ids:['15','16','17','19']},
-  {d:10,s:'Spring AI + DSA Advanced (Trees, DP)',ids:['20','21']},
-  {d:11,s:'Project Walkthrough + Mock Interviews',ids:['22','23']}
+  {d:1,s:'HR & Behavioural + Core Java',ids:['01','02']},
+  {d:2,s:'Java 8 + Java 8 to 25 + Coding (streams)',ids:['03','04','21']},
+  {d:3,s:'Collections + Multithreading + Coding (arrays, strings)',ids:['05','06','21']},
+  {d:4,s:'SOLID/Patterns + SQL + Coding (predict the output)',ids:['07','08','21']},
+  {d:5,s:'Spring Core & Boot + JPA',ids:['09','10']},
+  {d:6,s:'REST API + Security & JWT',ids:['11','12']},
+  {d:7,s:'Microservices + Kafka',ids:['13','14']},
+  {d:8,s:'Redis + System Design',ids:['15','16']},
+  {d:9,s:'Spring AI + Docker + React',ids:['17','18','19']},
+  {d:10,s:'Tricky Questions + Coding (linked list, tree)',ids:['20','21']},
+  {d:11,s:'DSA Advanced + Project Walkthrough',ids:['22','23']},
+  {d:12,s:'Mock Interviews + revise all ⭐ questions',ids:['24']}
 ];
 const CATS=[...new Set(D.map(t=>t.c))];
 let cFilt='All';
 
 // ═══ PROGRESS ═══
-const P={k:'jp3',d:null,
+const P={k:'jp4',d:null,
   ld(){if(!this.d)try{this.d=JSON.parse(localStorage.getItem(this.k))||{}}catch{this.d={}}return this.d},
   sv(){try{localStorage.setItem(this.k,JSON.stringify(this.d))}catch{}},
   ok(id){return!!this.ld()[id]},tg(id){const d=this.ld();d[id]=!d[id];this.sv();return d[id]},
@@ -462,7 +470,7 @@ function drawCard(cv,id){
   ctx.font='600 10px JetBrains Mono';ctx.textAlign='center';
 
   const diagrams={
-    '01':()=>{
+    '02':()=>{
       ctx.fillStyle=ac;ctx.globalAlpha=.1;
       ctx.fillRect(w/2-80,20,160,90);ctx.globalAlpha=1;
       ctx.strokeStyle=bd;ctx.lineWidth=1;ctx.strokeRect(w/2-80,20,160,90);
@@ -475,7 +483,7 @@ function drawCard(cv,id){
         ctx.fillStyle=dm;ctx.font='500 8px JetBrains Mono';ctx.fillText(b.l,bx+20,118);
       });
     },
-    '03':()=>{
+    '05':()=>{
       ctx.fillStyle=dm;ctx.font='500 9px JetBrains Mono';ctx.fillText('HashMap Buckets',w/2,16);
       for(let i=0;i<8;i++){
         const x=w/2-100+i*28;
@@ -498,7 +506,7 @@ function drawCard(cv,id){
       ctx.fillStyle=ac;ctx.font='700 20px JetBrains Mono';ctx.fillText('O(1)',w/2+90,55);
       ctx.fillStyle=dm;ctx.font='500 9px JetBrains Mono';ctx.fillText('avg lookup',w/2+90,72);
     },
-    '11':()=>{
+    '14':()=>{
       ctx.fillStyle=dm;ctx.font='500 9px JetBrains Mono';ctx.fillText('Kafka Partitions',w/2,16);
       for(let p=0;p<3;p++){
         for(let o=0;o<6;o++){
@@ -514,7 +522,7 @@ function drawCard(cv,id){
       }
       ctx.fillStyle=ac;ctx.font='700 11px JetBrains Mono';ctx.fillText('offset: 5',w/2+100,110);
     },
-    '14':()=>{
+    '16':()=>{
       const nodes=[{x:w/2,y:20,l:'LB',g:true},{x:w/2-70,y:55,l:'Srv 1'},{x:w/2,y:55,l:'Srv 2'},{x:w/2+70,y:55,l:'Srv 3'},{x:w/2-35,y:95,l:'Cache',g:true},{x:w/2+35,y:95,l:'DB'}];
       [[0,1],[0,2],[0,3],[1,4],[2,4],[2,5],[3,5]].forEach(([a,b])=>{
         ctx.beginPath();ctx.moveTo(nodes[a].x,nodes[a].y+10);ctx.lineTo(nodes[b].x,nodes[b].y-10);
@@ -607,10 +615,11 @@ async function showTopic(slug){
 
   document.getElementById('bc').innerHTML=`<a href="#/">Home</a> / <a href="#/curriculum">Topics</a> / <span>${t.t}</span>`;
   document.getElementById('tt').textContent=t.t;
-  document.getElementById('tm').innerHTML=`<span class="tg">${t.c}</span><span>${t.m}</span><span>${t.l}</span><span>Topic ${t.id}/23</span>${P.ok(t.id)?'<span class="tg tg-ok">Done</span>':''}`;
+  document.getElementById('tm').innerHTML=`<span class="tg">${t.c}</span><span>${t.m}</span><span>${t.l}</span><span>Topic ${t.id}/${D.length}</span>${P.ok(t.id)?'<span class="tg tg-ok">Done</span>':''}`;
   document.getElementById('bd').textContent=P.ok(t.id)?'Completed':'Mark complete';
   document.getElementById('bd').dataset.id=t.id;
   document.getElementById('ba').hidden=false;
+  document.getElementById('ba').textContent='Show all answers';
   document.getElementById('tc').innerHTML='<div class="ld">Loading topic...<div class="sp"></div></div>';
 
   try{
@@ -631,49 +640,56 @@ async function showTopic(slug){
 }
 
 function makeQA(el){
-  const h2s=Array.from(el.querySelectorAll('h2'));
-  let p2Start=null;
-  for(const h of h2s){if(/part\s*2/i.test(h.textContent)){p2Start=h;break}}
-  if(!p2Start)return;
+  const isQ=n=>n&&n.tagName==='P'&&n.firstElementChild&&n.firstElementChild.tagName==='STRONG'&&/^\s*[⭐★]?\s*(Q\d|P\d|Interviewer:)/i.test(n.textContent);
+  const parts=Array.from(el.querySelectorAll('h2')).filter(h=>/part\s*[2-9]/i.test(h.textContent));
 
-  const isQ=n=>n&&n.tagName==='P'&&n.firstElementChild&&n.firstElementChild.tagName==='STRONG'&&/^\s*[⭐★]?\s*Q\d/i.test(n.textContent);
+  for(const part of parts){
+    let node=part.nextElementSibling;
+    while(node){
+      if(node.tagName==='H2')break;
+      if(!isQ(node)){node=node.nextElementSibling;continue}
 
-  let node=p2Start.nextElementSibling;
-  while(node){
-    if(node.tagName==='H2')break;
-    if(!isQ(node)){node=node.nextElementSibling;continue}
+      const qp=node;
+      const txt=qp.firstElementChild.textContent;
+      const isStar=/[⭐★]/.test(txt);
 
-    const qp=node;
-    const txt=qp.firstElementChild.textContent;
-    const isStar=/[⭐★]/.test(txt);
+      const d=document.createElement('details');d.className='qa';
+      if(isStar)d.classList.add('star');
+      const s=document.createElement('summary');
+      s.textContent=txt.replace(/[⭐★]\s*/,'').trim();
+      if(isStar){const st=document.createElement('span');st.textContent='⭐ ';st.style.marginRight='4px';s.prepend(st)}
+      d.appendChild(s);
 
-    const d=document.createElement('details');d.className='qa';
-    if(isStar)d.classList.add('star');
-    const s=document.createElement('summary');
-    s.textContent=txt.replace(/[⭐★]\s*/,'').trim();
-    if(isStar){const st=document.createElement('span');st.textContent='⭐ ';st.style.marginRight='4px';s.prepend(st)}
-    d.appendChild(s);
+      const a=document.createElement('div');a.className='qa-a';
+      const restInP=qp.cloneNode(true);
+      restInP.removeChild(restInP.firstElementChild);
+      if(restInP.textContent.trim()){
+        const rp=document.createElement('p');rp.innerHTML=restInP.innerHTML.replace(/^\s*/,'');
+        a.appendChild(rp);
+      }
 
-    const a=document.createElement('div');a.className='qa-a';
-    const restInP=qp.cloneNode(true);
-    restInP.removeChild(restInP.firstElementChild);
-    if(restInP.textContent.trim()){
-      const rp=document.createElement('p');rp.innerHTML=restInP.innerHTML.replace(/^\s*/,'');
-      a.appendChild(rp);
+      let nx=qp.nextElementSibling;
+      while(nx&&!isQ(nx)&&nx.tagName!=='H2'&&nx.tagName!=='H3'){
+        const nxt=nx.nextElementSibling;a.appendChild(nx);nx=nxt;
+      }
+      if(a.firstElementChild&&a.firstElementChild.tagName==='PRE'){
+        const mark=Array.from(a.children).find(n=>n.tagName==='P'&&n.firstElementChild&&n.firstElementChild.tagName==='STRONG'&&/^(Answer|Output):/.test(n.firstElementChild.textContent.trim()));
+        if(mark){
+          const ans=document.createElement('details');ans.className='ans';
+          const as=document.createElement('summary');as.textContent='Show answer';ans.appendChild(as);
+          for(let x=mark;x;){const nx2=x.nextElementSibling;ans.appendChild(x);x=nx2}
+          a.appendChild(ans);
+        }
+      }
+      d.appendChild(a);
+      qp.parentNode.replaceChild(d,qp);
+      node=nx;
     }
-
-    let nx=qp.nextElementSibling;
-    while(nx&&!isQ(nx)&&nx.tagName!=='H2'){
-      const nxt=nx.nextElementSibling;a.appendChild(nx);nx=nxt;
-    }
-    d.appendChild(a);
-    qp.parentNode.replaceChild(d,qp);
-    node=nx;
   }
 }
 
 function tglAll(){
-  const bs=document.querySelectorAll('.qa');
+  const bs=document.querySelectorAll('.qa, .qa-a details.ans');
   const all=Array.from(bs).every(b=>b.open);
   bs.forEach(b=>b.open=!all);
   document.getElementById('ba').textContent=all?'Show all answers':'Hide all answers';

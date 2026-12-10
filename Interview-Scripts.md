@@ -23,10 +23,18 @@ Now I'm looking for a role where I can work on larger backend systems and grow a
 ## 2. HR — Notice period
 
 **Q: What is your notice period?**
-I can join within a week.
+There is no fixed notice period in my offer letter. So I can join within 15 days after I get the offer.
 
-**Q: You're currently employed. How can you join so quickly?**
-I've already discussed it with my company, and they're flexible. So I can join within a week.
+**Q: Have you resigned? Have you discussed it with your company?**
+Not yet. I'll resign as soon as I receive the offer letter. Then I'll share the resignation acceptance email with my last working day.
+
+**Q: How are you sure you'll be released in 15 days?**
+There's no fixed notice period in my offer letter, people who left recently got an early release, and my work is documented, so the handover will be quick.
+
+**Q: What if they don't release you in 15 days?**
+If there's any delay, I'll tell you in the first week itself. In the worst case, it will be around ___ (e.g. 30) days. I can also adjust my pending leaves or discuss a notice buyout.
+
+> All the follow-up questions (exact date, 7-day joining, counter-offer, buyout, documents) are in Topic 01 (HR and Behavioural), Q22 to Q38.
 
 ---
 
@@ -343,4 +351,4 @@ The APIs were slow because they were loading too much data. I did a few things. 
 - Add these to PLMS:
   ▸ Built the bag counter and MRP printing system end to end, with manual and automatic (RFID-triggered) modes and batched count sync to the central server.
   ▸ Worked on a distributed central-local architecture across 30 plants: a common Azure central server (all plants' data and the UI) and plant-level local servers that drive the hardware, kept in two-way real-time sync through Kafka and REST, with plant-code-based topics and access control.
-- On Naukri, set the notice period to "15 days or less" and add "Immediate Joiner" to your headline.
+- On Naukri, set the notice period to "15 days or less". Do not add "Immediate Joiner" or "Serving notice" to your headline, because neither is true until you resign.

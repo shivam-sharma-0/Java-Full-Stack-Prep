@@ -1,4 +1,4 @@
-# 23 — Mock Interview Transcripts
+# 24 — Mock Interview Transcripts
 
 > **How to use this page:** Read these mock interviews and practise answering like this. Say the answers out loud. Time yourself — a good answer is 30 to 60 seconds, not 3 minutes.
 

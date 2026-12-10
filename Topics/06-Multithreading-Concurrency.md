@@ -1,4 +1,4 @@
-# 04 — Multithreading & Concurrency
+# 06 — Multithreading & Concurrency
 
 > **How to use this page:** Read Part 1 slowly and understand it. Then practise the Part 2 answers by saying them out loud.
 

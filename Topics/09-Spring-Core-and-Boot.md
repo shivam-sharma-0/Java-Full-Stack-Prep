@@ -1,4 +1,4 @@
-# 06 — Spring Core and Spring Boot
+# 09 — Spring Core and Spring Boot
 
 > **How to use this page:** Read Part 1 slowly and understand it. Then practise the Part 2 answers by saying them out loud.
 

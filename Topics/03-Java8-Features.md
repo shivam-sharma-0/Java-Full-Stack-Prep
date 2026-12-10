@@ -1,4 +1,4 @@
-# 02 — Java 8 Features
+# 03 — Java 8 Features
 
 > **Kaise use karein:** Pehle Part 1 dhyan se padho aur samjho. Phir Part 2 ke answers ko bol-bolkar practice karo.
 

@@ -1,4 +1,4 @@
-# 21 — DSA Patterns: Trees, Graphs & DP
+# 22 — DSA Patterns: Trees, Graphs & DP
 
 > **How to use this page:** Read Part 1 slowly and understand it. Then practise the Part 2 answers by saying them out loud.
 

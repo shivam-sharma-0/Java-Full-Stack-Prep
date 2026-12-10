@@ -1,4 +1,4 @@
-# 17 — HR and Behavioural Round
+# 01 — HR and Behavioural Round
 
 > **How to use this page:** Read Part 1 slowly and understand it. Then practise the Part 2 answers by saying them out loud.
 
@@ -34,9 +34,27 @@ Now prepare before you talk. Do market research on AmbitionBox, Glassdoor, Naukr
 
 ---
 
-### 5. Notice period
+### 5. Notice period, and how to talk about it honestly
 
-You can join within one week. This is a big plus point, because most people have a notice period of 30 to 90 days. Say it with confidence. But often the next question is, "You're working right now. How can you join so fast?" The interviewer may have a doubt. So keep a short, clear and true answer ready. The answer in `Interview-Scripts.md`, Section 2, is, "I've already discussed it with my company, and they're flexible. So I can join within a week." Say this only if it is true. If the reason is something else, say that reason in simple words.
+HR asks about the notice period in almost every call, because they need to know when you can start. Many candidates get into trouble here. They say "one week" or "I have already resigned" to sound good, and then the story breaks at the offer stage. Here is how to handle it.
+
+**First, find your real notice period.** Check your offer letter, your appointment letter, your confirmation or promotion letter, and the HR policy or portal. If none of them gives a fixed notice period, you are in a good position. Also quietly ask a colleague who left recently how many days they actually served. The real practice matters more than the paper.
+
+**Never lie about it.** Do not say "I have already resigned" or "I have already discussed it with my company" if it is not true. At the offer stage, HR often asks for your resignation acceptance email or your last working day. Background verification also checks your relieving letter dates. If something does not match, the offer can be cancelled, even after you join.
+
+**It is normal not to resign before the offer.** Most people resign only after they get the offer letter. So say it clearly: "I'll resign as soon as I get the offer, and I can join within 15 days." This is true, and HR is used to hearing it.
+
+**Give your best case and your worst case.** "Within 15 days" is your best case. If the release can take longer, say it early: "In the worst case, it will be around 30 days." Then you never break a promise. When HR asks for an exact date, give a date you are sure of, not your best day. Joining early is always welcome, but joining late breaks trust.
+
+**Say why 15 days is realistic.** Good reasons are that there is no fixed notice period in your offer letter, people who left recently got an early release, and your work is documented, so the handover is quick. Do not say "nobody depends on me", because it makes you sound unimportant. Say "my handover is easy".
+
+**Keep a backup plan.** If your company asks you to stay longer, you can adjust your pending leaves against the notice. You can also ask about a notice buyout. That means you pay the salary for the remaining days, and the company releases you early. Some new employers pay it for you, mostly when the role is urgent.
+
+**Offer letter versus HR policy.** Suppose your signed offer letter says one month, and a later HR policy says three months. The signed document usually matters more, and a company cannot change your notice period without your agreement. But if your offer letter says "you will follow company policies as updated from time to time", and you accepted the new policy, it becomes a grey area. In practice, this is solved by talking, not in court, because the company can hold your relieving letter and final settlement. So refer politely to your signed letter, offer a full handover, and adjust your leaves or discuss a buyout. This is general information, not legal advice.
+
+**When you resign, get everything in writing.** Send the resignation by email, and request the early release in the same email, for example, "I request an early release within 15 days. I will complete a full handover." Ask for your last working day to be confirmed by email. Never leave without your relieving letter and experience letter, because background verification checks them.
+
+**Keep every profile the same.** Your resume, Naukri, LinkedIn, portfolio and emails should all say the same joining time, or HR will ask why they differ. On Naukri, "15 days or less" is right. Do not write "Serving notice" or "Immediate joiner", because neither is true until you resign.
 
 ---
 
@@ -70,7 +88,8 @@ At the end, you will almost always hear, "Do you have any questions for us?" Nev
 - Say numbers with the word "around"
 - For salary, do market research, say a range, and ask for the breakup
 - Always tell the truth about your current CTC
-- Notice period is one week, and have a true answer ready for "how so fast?"
+- Notice period: "within 15 days of the offer". Never say you have resigned or discussed it when you have not
+- Give your best case and worst case, and keep every profile showing the same joining time
 - Use short sentences, and it is fine to pause
 - Look at the camera, and test your setup 15 minutes early
 - At the end, always ask two or three questions
@@ -116,7 +135,7 @@ I have around two and a half years of hands-on experience with Java, Spring Boot
 
 I take ownership. For example, I built the bag counter and MRP printing system end to end. I've also solved real problems. I got the real hardware result back to the UI over Kafka, and I moved our dashboards from polling to WebSockets.
 
-I learn fast, and you can see that in my AI project, Rendra. And I can join within a week.
+I learn fast, and you can see that in my AI project, Rendra. And I can join within 15 days of the offer.
 
 **⭐ Q6. What are your strengths?**
 My biggest strength is ownership. When I get a task, I take it from start to finish.
@@ -237,39 +256,125 @@ If we can come closer to ___, I'm happy to move forward.
 > Note: `___` is your minimum, the amount below which you will not take the offer.
 
 **⭐ Q22. What is your notice period?**
-I can join within a week. If you need a specific date, I'm happy to plan around it.
+There is no fixed notice period in my offer letter. So I can join within 15 days after I get the offer.
 
-**⭐ Q23. You're currently working. How can you join so quickly?**
-I've already discussed it with my company, and they're flexible. So I can join within a week.
-> Note: This is the answer from `Interview-Scripts.md`, Section 2. Use this only if it's true. If the reason is different, say that reason in simple words.
+If you need a specific date, I'm happy to plan around it.
+> Note: Say "within 15 days", not "immediately" and not "one week". If your appointment letter or HR portal does mention a notice period, say that number first: "My official notice is ___ days, but I can join within 15 days."
 
-**Q24. Do you have any other offers?**
+**⭐ Q23. Have you resigned? Have you discussed this with your company?**
+Not yet. I'll resign as soon as I receive the offer letter.
+
+Once I resign, I'll share the resignation acceptance email with my last working day.
+> Note: Never say "I've already discussed it" or "I've already resigned" if it isn't true. HR often asks for the acceptance email at the offer stage, and a mismatch can cancel the offer.
+
+**⭐ Q24. Why haven't you resigned before applying?**
+I'm working on a live project, and I want to leave properly, with a clean handover. Resigning without an offer isn't a practical step.
+
+So my plan is simple. The day I get the offer letter, I'll resign.
+
+**⭐ Q25. How are you sure you'll get released in 15 days?**
+There are three reasons. First, there's no fixed notice period in my offer letter. Second, people who left my company recently got an early release. Third, my work is documented, so the handover will be quick.
+
+So 15 days is realistic for me.
+> Note: Say "my handover is easy", never "nobody depends on me".
+
+**⭐ Q26. What if your company doesn't release you in 15 days?**
+I'll do my best to join in 15 days. If there's any delay, I'll tell you in the first week itself, not at the last moment.
+
+In the worst case, it will be around ___ (e.g. 30) days. I can also adjust my pending leaves against the notice, or discuss a notice buyout if needed.
+> Note: This gives HR your best case and your worst case. If you join in 15 days, great. If it takes longer, you still didn't lie.
+
+**⭐ Q27. Can you join immediately, or within a week?**
+Not immediately. I'm still working, and I want to do a proper handover.
+
+The earliest I can join is 15 days after the offer. I don't want to promise a date that I can't keep.
+
+**Q28. We need someone who can join in 7 days. Can you do it?**
+I understand the need. I'll ask my company for an early release, but I can't promise 7 days today.
+
+What I can commit to is 15 days. If this role can wait for 15 days, I'm very keen to join.
+> Note: If they only want 7 days, it's better to lose this one than to promise a date you'll miss. A missed joining date can cancel the offer later.
+
+**Q29. Your profile says you can join in a week. Now you're saying 15 days?**
+Yes, I checked my company's release process properly. 15 days is the realistic number, so I'm giving you that.
+
+I'd rather give you a correct date now than change it after the offer.
+> Note: Keep your resume, Naukri, LinkedIn, portfolio and emails showing the same joining time, so this question doesn't come up.
+
+**⭐ Q30. When exactly can you join? Give me a date.**
+If I get the offer letter by ___ (date), I'll resign the same day. So I can join by ___ (that date plus 15 days).
+
+If my release comes earlier, I'll let you know and join earlier.
+> Note: Give a date you're sure of, not your best day. Joining early is always welcome. Joining late breaks trust.
+
+**Q31. What if your company asks you to serve two or three months as per their policy?**
+My offer letter doesn't have such a clause, and people have been released early before. So I don't expect it.
+
+But if it happens, I'll request an early release with a full handover. I'll adjust my pending leaves or discuss a buyout, and I'll keep you updated at every step.
+> Note: Read Part 1, Section 5, "Offer letter versus HR policy".
+
+**Q32. Is a notice buyout possible? Who will pay for it?**
+If my company asks for a buyout, I'll first try to adjust my pending leaves. If a buyout is still needed, I'd like to discuss whether you can support it, because it helps me join sooner.
+> Note: A buyout means you pay the salary for the remaining notice days, and the company releases you early. Some new employers pay it, mostly for urgent roles. Ask politely, don't demand.
+
+**⭐ Q33. What if your company gives you a counter-offer?**
+I thought about this before I started looking. I'm changing for growth and bigger systems, not only for money.
+
+So if I accept your offer, I'll join. I won't use your offer to bargain with my company.
+> Note: HR asks this because many candidates accept an offer and then stay back. Say it clearly, and mean it.
+
+**Q34. Can you share proof of your last working day?**
+Yes. Once I resign, I'll share the resignation acceptance email, and it will have my last working day.
+
+**Q35. Will you get a relieving letter and an experience letter?**
+Yes. I'll complete a full handover and leave on good terms, so I'll get both.
+> Note: Never leave without a relieving letter, because background verification checks it. When you resign, ask for your last working day to be confirmed by email.
+
+**⭐ Q36. What documents can you share for background verification?**
+I can share my last three months' payslips, my offer letter and appointment letter, and my bank statement if needed. After my last working day, I'll share my relieving letter and experience letter.
+
+My PF is linked to my UAN, so my employment history can also be checked.
+> Note: Say the PF line only if PF is deducted from your salary. Before the call, check that your payslips, Form 16 and PF details match what you tell HR. If a document is missing, say so honestly.
+
+**Q37. Are you okay with a probation period or a service bond?**
+A probation period is fine. It's normal, and I'm confident about my work.
+
+For a bond, could you share the details, like the duration and the conditions? Then I can decide properly.
+> Note: Read any bond clause before you sign, and ask what happens if you leave early.
+
+**Q38. You're pursuing an MCA. Will it affect your work?**
+No. My classes are ___ (e.g. online, on weekends). I've managed them along with my current job without any problem.
+
+Work comes first. The MCA helps me make my fundamentals stronger.
+> Note: Fill in your real class schedule.
+
+**Q39. Do you have any other offers?**
 Right now, I'm in the process with ___ (e.g. a few companies), but nothing is final yet. This role is my priority because ___.
 > Note: Tell the truth. If you have an offer, you can say so. Bluffing with a fake offer can go wrong.
 
-**Q25. Are you okay with working from the office, or relocating?**
+**Q40. Are you okay with working from the office, or relocating?**
 Yes, I'm comfortable working from the office. I'm based in Gurugram. ___ (relocation: e.g. "I'm open to relocating for the right role.")
 > Note: Be honest about relocation. Do not say yes to something you cannot do.
 
-**Q26. How long will you stay with us?**
+**Q41. How long will you stay with us?**
 I'm looking for a place where I can grow for the long term. In my current company, I've worked for around two and a half years, and I learned a lot.
 
 So I don't change jobs quickly. If I get good work and learning here, I don't see a reason to move.
 
-**Q27. Explain your project to a non-technical person.**
+**Q42. Explain your project to a non-technical person.**
 PLMS manages the movement of trucks inside a cement plant, from entry to exit. The software talks to the plant's machines, like the bag counter and the printer that prints on the bags.
 
 So a lot of manual work is now automatic. And managers can see what's happening in their plants live on dashboards.
 
-**Q28. Are you comfortable with late hours or night deployments?**
+**Q43. Are you comfortable with late hours or night deployments?**
 Yes, when it's needed. In my current company, we do deployments at night, so the plants aren't affected. So I understand that sometimes the work needs it.
 > Note: If you take part in night deployments yourself, also say, "I've been part of them." If you don't, don't say it.
 
-**Q29. Why backend, and why Java?**
+**Q44. Why backend, and why Java?**
 I like backend work because that's where the real logic is. The data, the performance, and how systems talk to each other.
 
 Java is stable, and big companies use it. It also has a great ecosystem with Spring Boot. I also know React, so I understand the full flow. But my main interest is the backend.
 
-**⭐ Q30. Do you have any questions for us?**
+**⭐ Q45. Do you have any questions for us?**
 Yes, thank you. Could you tell me what a typical day looks like in this role? And what tech stack does the team use? Also, what are the next steps in the process?
 > Note: Ask at least 2 questions. Never say "no questions".

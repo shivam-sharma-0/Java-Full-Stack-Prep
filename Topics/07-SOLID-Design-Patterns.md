@@ -1,4 +1,4 @@
-# 05 — SOLID and Design Patterns
+# 07 — SOLID and Design Patterns
 
 > **How to use this page:** Read Part 1 slowly and understand it. Then practise the Part 2 answers by saying them out loud.
 

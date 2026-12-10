@@ -1,4 +1,4 @@
-# 20 — Spring AI & RAG
+# 17 — Spring AI & RAG
 
 > **How to use this page:** Read Part 1 slowly and understand it. Then practise the Part 2 answers by saying them out loud.
 

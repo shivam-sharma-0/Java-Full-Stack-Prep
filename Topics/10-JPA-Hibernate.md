@@ -1,4 +1,4 @@
-# 07 — JPA and Hibernate
+# 10 — JPA and Hibernate
 
 > **How to use this page:** Read Part 1 slowly and understand it. Then practise the Part 2 answers by saying them out loud.
 

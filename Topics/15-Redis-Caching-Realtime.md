@@ -1,4 +1,4 @@
-# 12 — Redis, Caching and Real-time
+# 15 — Redis, Caching and Real-time
 
 > **How to use this page:** Read Part 1 slowly and understand it. Then practise the Part 2 answers by saying them out loud.
 
