@@ -1,0 +1,158 @@
+---
+import AppShell from '../../../../layouts/AppShell.astro';
+import Stepper from '../../../../components/Stepper.astro';
+import Predict from '../../../../components/Predict.astro';
+import Icon from '../../../../components/Icon.astro';
+import { getCurriculum, type Lesson, type Page } from '../../../../lib/content';
+import { pageExtras } from '../../../../data/visuals';
+import { lessonUrl, pageUrl, interviewUrl } from '../../../../lib/paths';
+
+export async function getStaticPaths() {
+  const { lessons } = await getCurriculum();
+  return lessons.flatMap((lesson, li) =>
+    lesson.pages.map((page, i) => ({
+      params: { module: lesson.moduleSlug, lesson: lesson.slug, page: page.slug },
+      props: { lesson, page, prev: lesson.pages[i - 1] ?? null, next: lesson.pages[i + 1] ?? null, nextLesson: lessons[li + 1] ?? null },
+    })),
+  );
+}
+
+interface Props { lesson: Lesson; page: Page; prev: Page | null; next: Page | null; nextLesson: Lesson | null; }
+const { lesson, page, prev, next } = Astro.props;
+const prevHref = prev ? pageUrl(lesson.moduleSlug, lesson.slug, prev.slug) : '';
+const total = lesson.pages.length;
+const id = `${lesson.slug}/${page.slug}`;
+const extras = pageExtras[id];
+const nextHref = next
+  ? pageUrl(lesson.moduleSlug, lesson.slug, next.slug)
+  : lesson.questionCount > 0 ? interviewUrl(lesson.slug) : lessonUrl(lesson.moduleSlug, lesson.slug);
+const nextLabel = next ? `Next: ${next.title}` : lesson.questionCount > 0 ? 'Practise the questions' : 'Back to the lesson';
+---
+<AppShell title={`${page.title} · ${lesson.title}`} description={`${page.title}, topic ${page.index + 1} of the ${lesson.title} lesson. ${lesson.desc}`} section="learn">
+  <div class="progress-card card fx-in" data-keynav data-prev={prevHref} data-next={nextHref}>
+    <div class="pc-top">
+      <a href={lessonUrl(lesson.moduleSlug, lesson.slug)}>{lesson.title}</a>
+      <span class="mono">{page.index + 1} / {total}</span>
+    </div>
+    <div class="segs">
+      {lesson.pages.map((p) => (
+        <a href={pageUrl(lesson.moduleSlug, lesson.slug, p.slug)} title={p.title} class={p.slug === page.slug ? 'now' : ''} data-done-id={`${lesson.slug}/${p.slug}`}><i /></a>
+      ))}
+    </div>
+  </div>
+
+  <div class="layout">
+    <article class="card reader fx-in" style="--i:1">
+      <details class="toc-mobile">
+        <summary><b>In this lesson</b> · topic {page.index + 1} of {total}</summary>
+        <ol>
+          {lesson.pages.map((p, i) => (
+            <li class={p.slug === page.slug ? 'now' : ''} data-done-id={`${lesson.slug}/${p.slug}`}><a href={pageUrl(lesson.moduleSlug, lesson.slug, p.slug)}><span class="i">{i + 1}</span>{p.title}</a></li>
+          ))}
+        </ol>
+      </details>
+
+      <div class="measure">
+        <p class="topic-n">Topic {page.index + 1}</p>
+        <h1>{page.title}</h1>
+        <p class="read mono">{page.minutes} min read</p>
+        <div class="prose" set:html={page.html} />
+        {extras?.intro && <p class="prose extra-intro">{extras.intro}</p>}
+        {extras?.stepper && <Stepper data={extras.stepper} />}
+        {extras?.predict && <Predict data={extras.predict} />}
+
+        <nav class="bottom" aria-label="Lesson navigation">
+          <a class="btn" href={lessonUrl(lesson.moduleSlug, lesson.slug)}>Overview</a>
+          <button class="btn btn-quiet mark" type="button" data-mark={id}><Icon name="check" size={16} /><span>Mark complete</span></button>
+          <a class="btn btn-ink" href={nextHref} data-mark-on-click={id}>{nextLabel}</a>
+        </nav>
+      </div>
+    </article>
+
+    <aside class="toc card fx-in" style="--i:2">
+      <p class="label-caps">In this lesson</p>
+      <ol>
+        {lesson.pages.map((p, i) => (
+          <li class={p.slug === page.slug ? 'now' : ''} data-done-id={`${lesson.slug}/${p.slug}`}>
+            <a href={pageUrl(lesson.moduleSlug, lesson.slug, p.slug)}><span class="i">{i + 1}<Icon name="check" size={12} /></span><span>{p.title}</span></a>
+          </li>
+        ))}
+      </ol>
+      <a class="overview" href={lessonUrl(lesson.moduleSlug, lesson.slug)}>Lesson overview</a>
+      <p class="keys">← → keys move between topics</p>
+    </aside>
+  </div>
+</AppShell>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-keynav]');
+  document.addEventListener('keydown', (e) => {
+    if (!nav || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const t = e.target instanceof Element ? e.target : null;
+    if (t?.closest('input, textarea, select, dialog, [contenteditable]')) return;
+    const href = e.key === 'ArrowRight' ? nav.dataset.next : e.key === 'ArrowLeft' ? nav.dataset.prev : '';
+    if (href) location.href = href;
+  });
+</script>
+
+<style>
+  .progress-card { padding: 14px 20px 16px; margin-bottom: var(--gap); }
+  .pc-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; font-size: .86rem; }
+  .pc-top a { text-decoration: none; font-weight: 500; }
+  .pc-top a:hover { color: var(--accent); }
+  .pc-top .mono { color: var(--muted); font-size: .8rem; }
+  .segs { display: flex; gap: 4px; }
+  .segs a { flex: 1; padding: 6px 0; }
+  .segs i { display: block; height: 4px; border-radius: 99px; background: var(--line-strong); transition: background-color .3s var(--ease); }
+  .segs a:hover i { background: var(--muted); }
+  .segs a.is-done i { background: color-mix(in srgb, var(--accent) 55%, var(--line-strong)); }
+  .segs a.now i { background: var(--accent); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 15.5rem; gap: var(--gap); align-items: start; }
+  .reader { padding: 44px 32px 36px; }
+  .measure { max-width: var(--measure); margin: 0 auto; }
+  .topic-n { margin: 0 0 6px; font-size: .86rem; color: var(--muted); }
+  .reader h1 { font-size: clamp(1.75rem, 1.35rem + 1.3vw, 2.25rem); margin-bottom: 8px; }
+  .read { margin: 0 0 1.6rem; font-size: .8rem; color: var(--muted); }
+  .extra-intro { margin-top: 1.4rem; }
+
+  .bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 2.6rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+  .mark :global(svg) { opacity: .5; }
+  .mark.is-done { color: var(--good); }
+  .mark.is-done :global(svg) { opacity: 1; animation: pop .3s var(--ease-out) both; }
+
+  .toc { position: sticky; top: 24px; padding: 16px 12px 14px; }
+  .toc .label-caps { margin: 0 8px 10px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc ol a { display: grid; grid-template-columns: 1.4rem 1fr; gap: 6px; padding: 7px 8px; border-radius: 10px; text-decoration: none; color: var(--muted); font-size: .86rem; line-height: 1.4; transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+  .toc ol a:hover { color: var(--text); background: var(--inset); }
+  .toc .i { position: relative; font-family: var(--font-mono); font-size: .72rem; padding-top: 1px; }
+  .toc .i :global(svg) { position: absolute; left: 0; top: 2px; opacity: 0; color: var(--accent); }
+  .toc li.is-done .i { color: transparent; }
+  .toc li.is-done .i :global(svg) { opacity: 1; }
+  .toc li.now a { background: var(--pill); color: var(--text); font-weight: 500; }
+  .overview { display: block; margin: 10px 8px 0; font-size: .8rem; color: var(--muted); text-decoration: none; }
+  .overview:hover { color: var(--text); }
+  .keys { margin: 8px 8px 0; font-family: var(--font-mono); font-size: .7rem; color: var(--muted); }
+
+  .toc-mobile { display: none; }
+
+  @media (max-width: 1180px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .toc { display: none; }
+    .toc-mobile { display: block; margin: -16px -8px 22px; border-radius: 14px; background: var(--shell); }
+    .toc-mobile summary { padding: 12px 16px; cursor: pointer; font-size: .9rem; color: var(--muted); list-style: none; }
+    .toc-mobile summary b { color: var(--text); font-weight: 600; }
+    .toc-mobile ol { list-style: none; margin: 0; padding: 0 8px 10px; }
+    .toc-mobile a { display: flex; gap: 10px; padding: 8px; border-radius: 9px; text-decoration: none; font-size: .9rem; color: var(--muted); }
+    .toc-mobile .i { font-family: var(--font-mono); font-size: .74rem; min-width: 1.2rem; }
+    .toc-mobile li.now a { background: var(--card); color: var(--text); }
+    .toc-mobile li.is-done .i { color: var(--accent); }
+  }
+  @media (max-width: 640px) {
+    .progress-card { padding: 12px 14px 14px; margin-bottom: 14px; }
+    .reader { padding: 28px 18px 24px; }
+    .bottom { flex-wrap: wrap; }
+    .bottom .btn-ink { order: -1; width: 100%; white-space: normal; height: auto; min-height: 44px; padding-block: 10px; line-height: 1.3; }
+  }
+</style>

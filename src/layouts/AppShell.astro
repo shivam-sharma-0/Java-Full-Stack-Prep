@@ -1,0 +1,118 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/shell.css';
+import Icon from '../components/Icon.astro';
+import { getCurriculum } from '../lib/content';
+import { url } from '../lib/paths';
+
+interface Props {
+  title: string;
+  description?: string;
+  section?: 'home' | 'learn' | 'interview' | 'practice' | 'scripts';
+}
+
+const { title, description = 'Java full stack interview prep: lessons, diagrams and 1,000+ questions, from the HR call to the mock interview.', section = 'home' } = Astro.props;
+const { totals } = await getCurriculum();
+const fmt = (n: number) => n.toLocaleString('en-IN');
+
+const nav = [
+  { key: 'home', label: 'Home', icon: 'home', href: url('') },
+  { key: 'learn', label: 'Curriculum', icon: 'grid', href: url('curriculum/') },
+  { key: 'interview', label: 'Interview prep', icon: 'chat', href: url('interview/') },
+  { key: 'practice', label: 'Tricky questions', icon: 'target', href: url('interview/tricky-questions/') },
+  { key: 'scripts', label: 'My scripts', icon: 'script', href: url('scripts/') },
+];
+---
+<!doctype html>
+<html lang="en" data-theme="light" data-order={url('order.json')} data-search={url('search.json')}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === 'Java Prep' ? title : `${title} · Java Prep`}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+    <meta name="theme-color" content="#f3eee6" />
+    <script is:inline>
+      (() => {
+        let t = null;
+        try { t = localStorage.getItem('jfp.theme'); } catch {}
+        if (t !== 'light' && t !== 'dark') t = 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="shell">
+      <a class="logo" href={url('')} aria-label="Java Prep home">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M8 13h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z" fill="var(--card)" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          <path d="M21 15h1.5a2.5 2.5 0 0 1 0 5H21" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12 6.5c0 1.6 2 1.6 2 3.2M16 6.5c0 1.6 2 1.6 2 3.2" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="word">Java Prep</span>
+      </a>
+
+      <header class="topbar">
+        <button class="search-pill" type="button" data-open-search aria-label="Search">
+          <Icon name="search" />
+          <span>Search lessons and questions</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <div class="top-right">
+          <span class="top-stat hide-sm"><Icon name="chat" /><b>{fmt(totals.questions)}</b> questions</span>
+          <span class="top-stat"><span class="star"><Icon name="star" /></span><b>{fmt(totals.stars)}</b> most asked</span>
+          <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle dark mode">
+            <span class="sun"><Icon name="sun" /></span>
+            <span class="moon"><Icon name="moon" /></span>
+          </button>
+          <a class="btn btn-ink btn-sm" href={url('curriculum/')} data-continue><span data-continue-label>Start learning</span></a>
+        </div>
+      </header>
+
+      <aside class="side">
+        <nav class="rail" aria-label="Main">
+          {nav.map((n) => (
+            <a class="rail-item" href={n.href} aria-current={section === n.key ? 'page' : undefined}>
+              <Icon name={n.icon} />
+              <span class="rail-label">{n.label}</span>
+            </a>
+          ))}
+        </nav>
+      </aside>
+
+      <main class="main" id="main">
+        <slot />
+      </main>
+    </div>
+
+    <footer class="foot">Your progress is saved in this browser. Built for Java full stack interviews.</footer>
+
+    <nav class="bottom-nav" aria-label="Main">
+      <a href={url('')} aria-current={section === 'home' ? 'page' : undefined}><Icon name="home" />Home</a>
+      <a href={url('curriculum/')} aria-current={section === 'learn' ? 'page' : undefined}><Icon name="grid" />Learn</a>
+      <a href={url('interview/')} aria-current={section === 'interview' ? 'page' : undefined}><Icon name="chat" />Interview</a>
+      <a href={url('interview/tricky-questions/')} aria-current={section === 'practice' ? 'page' : undefined}><Icon name="target" />Tricky</a>
+      <button type="button" data-open-search><Icon name="search" />Search</button>
+    </nav>
+
+    <dialog class="search-dialog" id="search" aria-label="Search">
+      <div class="search-head">
+        <Icon name="search" />
+        <input type="search" placeholder="Search lessons, topics and questions" autocomplete="off" />
+        <button class="icon-btn" type="button" onclick="this.closest('dialog').close()" aria-label="Close"><Icon name="close" /></button>
+      </div>
+      <div class="search-results"></div>
+      <div class="search-foot"><span>↑ ↓ move</span><span>Enter open</span><span>Esc close</span></div>
+    </dialog>
+
+    <script>
+      import '../scripts/theme';
+      import '../scripts/progress';
+      import '../scripts/search';
+      import '../scripts/code-copy';
+    </script>
+  </body>
+</html>

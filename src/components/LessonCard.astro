@@ -1,0 +1,43 @@
+---
+import type { Lesson } from '../lib/content';
+import { getLessonArt } from '../data/art';
+import { lessonUrl } from '../lib/paths';
+import { fmtMinutes } from '../lib/content';
+
+interface Props {
+  lesson: Lesson;
+  i?: number;
+}
+const { lesson, i = 0 } = Astro.props;
+---
+<a class="lesson-card fx-in" style={`--i:${i}`} href={lessonUrl(lesson.moduleSlug, lesson.slug)}>
+  <div class="thumb inset" set:html={getLessonArt(lesson.num, lesson.title)} />
+  <div class="body">
+    <h3>{lesson.title}</h3>
+    <p class="sub">{fmtMinutes(lesson.minutes)} · {lesson.level}</p>
+    <div class="prog" data-progress={lesson.slug} data-total={lesson.pages.length}>
+      <div class="bar"><i></i></div>
+      <span class="mono" data-count>0/{lesson.pages.length}</span>
+    </div>
+  </div>
+</a>
+
+<style>
+  .lesson-card {
+    display: flex; flex-direction: column; gap: 14px;
+    padding: 12px 12px 16px; border-radius: 20px; background: var(--shell);
+    text-decoration: none; color: inherit;
+    transition: background-color var(--t-fast) var(--ease);
+  }
+  .lesson-card:hover { background: var(--pill-hover); }
+  .thumb { border-radius: 14px; padding: 4px 6px; }
+  .thumb :global(svg) { width: 100%; height: auto; }
+  .body { padding: 0 4px; }
+  h3 { font-size: 1rem; margin: 0 0 4px; }
+  .sub { margin: 0; color: var(--muted); font-size: .85rem; }
+  .prog { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .prog .bar { flex: 1; }
+  .prog .mono { font-size: .74rem; color: var(--muted); }
+  .prog.is-complete .mono { color: var(--good); }
+  .prog.is-complete .bar > i { background: var(--good); }
+</style>

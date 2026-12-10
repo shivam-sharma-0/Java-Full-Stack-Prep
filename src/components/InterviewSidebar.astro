@@ -1,0 +1,47 @@
+---
+import type { Module } from '../lib/content';
+import { interviewUrl } from '../lib/paths';
+
+interface Props {
+  modules: Module[];
+  active?: string;
+  total: number;
+}
+const { modules, active, total } = Astro.props;
+---
+<nav class="iv-side" aria-label="Interview topics">
+  <a class={`all ${!active ? 'on' : ''}`} href={interviewUrl()}><span>All lessons</span><span class="c">{total}</span></a>
+  {modules.map((m) => (
+    <div class="grp">
+      <p class="label-caps">{m.title}</p>
+      {m.lessons.map((l) => (
+        <a class={l.slug === active ? 'on' : ''} href={interviewUrl(l.slug)}><span>{l.title}</span><span class="c">{l.questionCount}</span></a>
+      ))}
+    </div>
+  ))}
+</nav>
+
+<select class="iv-switch" aria-label="Choose a lesson" onchange="location.href=this.value">
+  <option value={interviewUrl()} selected={!active}>All lessons · {total} questions</option>
+  {modules.map((m) => (
+    <optgroup label={m.title}>
+      {m.lessons.map((l) => <option value={interviewUrl(l.slug)} selected={l.slug === active}>{l.title} · {l.questionCount}</option>)}
+    </optgroup>
+  ))}
+</select>
+
+<style>
+  .iv-side { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 48px); overflow-y: auto; padding-right: 4px; scrollbar-width: thin; }
+  .iv-side a { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; text-decoration: none; color: var(--muted); font-size: .9rem; line-height: 1.35; transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+  .iv-side a:hover { color: var(--text); background: color-mix(in srgb, var(--card) 60%, transparent); }
+  .iv-side a.on { background: var(--card); color: var(--text); font-weight: 500; box-shadow: var(--float); }
+  .iv-side .all { margin-bottom: 8px; color: var(--text); }
+  .c { font-family: var(--font-mono); font-size: .76rem; padding-top: 2px; }
+  .grp { margin-bottom: 10px; }
+  .grp .label-caps { margin: 6px 12px 4px; }
+  .iv-switch { display: none; width: 100%; height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: .95rem; box-shadow: var(--float); }
+  @media (max-width: 1000px) {
+    .iv-side { display: none; }
+    .iv-switch { display: block; margin-bottom: 16px; }
+  }
+</style>

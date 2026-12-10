@@ -1,0 +1,64 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import InterviewSidebar from '../../components/InterviewSidebar.astro';
+import Icon from '../../components/Icon.astro';
+import { getCurriculum } from '../../lib/content';
+import { getMiniArt, whiteboardArt } from '../../data/art';
+import { interviewUrl } from '../../lib/paths';
+import '../../styles/interview.css';
+
+const { modules, totals } = await getCurriculum();
+const fmt = (n: number) => n.toLocaleString('en-IN');
+---
+<AppShell title="Interview prep" section="interview">
+  <div class="iv">
+    <InterviewSidebar modules={modules} total={totals.questions} />
+
+    <div class="iv-center">
+      <section class="card iv-head fx-in">
+        <div>
+          <h1>Interview prep</h1>
+          <p>{fmt(totals.questions)} questions across {totals.lessons} lessons, in the order the interview happens. Say your answer out loud first, then open it and compare. Start with the ones marked most asked.</p>
+        </div>
+        <div class="wb" set:html={whiteboardArt} />
+      </section>
+
+      {modules.map((m, mi) => (
+        <Fragment>
+          <h3 class="group">Module {m.num} · {m.title}</h3>
+          <div class="lesson-tiles">
+            {m.lessons.map((l, i) => (
+              <a class="tile fx-in" style={`--i:${mi + i}`} href={interviewUrl(l.slug)}>
+                <span class="mini" set:html={getMiniArt(l.num)} />
+                <span>
+                  <span class="t">{l.title}</span>
+                  <span class="s" style="display:block">{l.questionCount} questions · {l.starCount} most asked</span>
+                </span>
+                <Icon name="chevronRight" size={16} />
+              </a>
+            ))}
+          </div>
+        </Fragment>
+      ))}
+    </div>
+
+    <aside class="iv-right">
+      <section class="card iv-side-card">
+        <p class="label-caps">Practice</p>
+        <p class="big">{fmt(totals.questions)}</p>
+        <p class="sub">questions in all</p>
+        <div class="lv star">
+          <div class="lv-row"><span class="k"><i></i>Most asked</span><span class="mono">{fmt(totals.stars)}</span></div>
+          <div class="bar"><i style={`width:${(totals.stars / totals.questions) * 100}%`}></i></div>
+        </div>
+        <div class="lv rest">
+          <div class="lv-row"><span class="k"><i></i>Good to know</span><span class="mono">{fmt(totals.questions - totals.stars)}</span></div>
+          <div class="bar"><i style={`width:${((totals.questions - totals.stars) / totals.questions) * 100}%`}></i></div>
+        </div>
+        <button class="btn btn-ink btn-block" type="button" data-random-any><Icon name="shuffle" />Random question</button>
+        <p class="tip">Two minutes a question is enough. Answer first, then compare, and come back to the ones you missed.</p>
+      </section>
+    </aside>
+  </div>
+  <script>import '../../scripts/interview';</script>
+</AppShell>

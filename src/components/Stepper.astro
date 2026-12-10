@@ -1,0 +1,145 @@
+---
+import type { StepperData } from '../data/visuals/types';
+
+interface Props {
+  data: StepperData;
+}
+const { data } = Astro.props;
+const total = data.steps.length;
+---
+<figure class="stepper" data-stepper>
+  <div class="stepper-top">
+    <p class="stepper-title">{data.title}</p>
+    <span class="where">Step <b data-n>1</b> / {total}</span>
+  </div>
+  <div class="stepper-body">
+    <div class="stepper-fig">
+      {data.steps.map((s, i) => <div class="frame" data-frame={i} hidden={i > 0} set:html={s.svg} />)}
+    </div>
+    {data.steps.map((s, i) => (
+      <div class="step" data-step={i} hidden={i > 0}>
+        <dl class="rows">
+          {s.rows.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
+        </dl>
+        <h4>{s.title}</h4>
+        <p>{s.text}</p>
+      </div>
+    ))}
+  </div>
+  <div class="stepper-bar">
+    <button class="btn btn-sm" type="button" data-back disabled>Back</button>
+    <button class="btn btn-sm btn-ink" type="button" data-next>Next step</button>
+    <button class="btn btn-sm play" type="button" data-play aria-pressed="false"><span class="pi">▶</span><span data-play-label>Play</span></button>
+    <button class="btn btn-sm" type="button" data-all>Show all</button>
+    <span class="dots" aria-hidden="true">{data.steps.map((_, i) => <i class={i === 0 ? 'on now' : ''} />)}</span>
+  </div>
+  <details class="stepper-text">
+    <summary>Text version</summary>
+    <ol>{data.steps.map((s) => (<li><b>{s.title}.</b> {s.text}</li>))}</ol>
+  </details>
+</figure>
+
+<style>
+  .stepper { margin: 2rem 0; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--card); overflow: hidden; }
+  .stepper-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .9rem 1.15rem; border-bottom: 1px solid var(--line); }
+  .stepper-title { margin: 0; font-size: .98rem; font-weight: 600; letter-spacing: -.01em; }
+  .where { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); white-space: nowrap; }
+  .where b { color: var(--accent); font-weight: 500; }
+  .stepper-body { padding: 1rem 1.15rem .4rem; }
+  .stepper-fig { min-height: 3rem; padding: .25rem 0 .5rem; }
+  .stepper-fig :global(svg) { width: 100%; height: auto; max-height: 21rem; }
+  .stepper-fig :global(.fx) { animation: fx-rise .45s var(--ease-out) both; transform-box: fill-box; }
+  .stepper-fig :global(.flow) { animation: art-flow 2.8s linear infinite; }
+  .rows { margin: .3rem 0 1rem; }
+  .rows div { display: flex; justify-content: space-between; gap: 1rem; padding: .42rem 0; border-bottom: 1px solid var(--line); font-family: var(--font-mono); font-size: .8rem; }
+  .rows dt { color: var(--muted); }
+  .rows dd { margin: 0; color: var(--accent); text-align: right; }
+  .step:not([hidden]) { animation: step-in .25s var(--ease-out) both; }
+  .step h4 { margin: 0 0 .2rem; font-size: .96rem; }
+  .step p { margin: 0 0 .6rem; font-size: .95rem; line-height: 1.65; }
+  .stepper-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .6rem 1.15rem .9rem; }
+  .stepper-bar .btn:disabled { opacity: .45; cursor: default; }
+  .play .pi { font-size: .7rem; }
+  .play[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+  .stepper[data-playing] .dots i.now { animation: pulse-dot 1.2s var(--ease) infinite; }
+  @keyframes pulse-dot { 50% { box-shadow: 0 0 0 5px var(--accent-soft); } }
+  .dots { display: flex; gap: 5px; margin-left: auto; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); transition: background-color var(--t-base) var(--ease), transform var(--t-base) var(--ease); }
+  .dots i.on { background: var(--accent); }
+  .dots i.now { transform: scale(1.25); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .stepper-text { padding: 0 1.15rem .9rem; font-size: .88rem; color: var(--muted); }
+  .stepper-text summary { cursor: pointer; width: max-content; }
+  .stepper-text ol { margin: .6rem 0 0; padding-left: 1.2rem; line-height: 1.6; }
+  .stepper-text li { margin-bottom: .4rem; }
+  .stepper[data-show-all] .step { display: block !important; border-top: 1px solid var(--line); padding-top: .7rem; animation: none; }
+  .stepper[data-show-all] .step .rows { display: none; }
+  @media (max-width: 640px) {
+    .stepper-body { padding: .8rem .8rem .2rem; }
+    .stepper-bar { padding: .6rem .8rem .8rem; }
+    .dots { width: 100%; margin: .3rem 0 0; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-stepper]').forEach((root) => {
+    const frames = root.querySelectorAll<HTMLElement>('[data-frame]');
+    const steps = root.querySelectorAll<HTMLElement>('[data-step]');
+    const dots = root.querySelectorAll<HTMLElement>('.dots i');
+    const n = root.querySelector<HTMLElement>('[data-n]')!;
+    const back = root.querySelector<HTMLButtonElement>('[data-back]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const all = root.querySelector<HTMLButtonElement>('[data-all]')!;
+    const play = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const playLabel = play.querySelector<HTMLElement>('[data-play-label]')!;
+    const playIcon = play.querySelector<HTMLElement>('.pi')!;
+    const last = frames.length - 1;
+    let cur = 0;
+    let timer: number | undefined;
+
+    const stop = () => {
+      if (timer !== undefined) window.clearInterval(timer);
+      timer = undefined;
+      root.removeAttribute('data-playing');
+      play.setAttribute('aria-pressed', 'false');
+      playLabel.textContent = 'Play';
+      playIcon.textContent = '▶';
+    };
+
+    const show = (i: number) => {
+      cur = Math.max(0, Math.min(last, i));
+      root.removeAttribute('data-show-all');
+      frames.forEach((f, k) => (f.hidden = k !== cur));
+      steps.forEach((s, k) => (s.hidden = k !== cur));
+      dots.forEach((d, k) => { d.classList.toggle('on', k <= cur); d.classList.toggle('now', k === cur); });
+      n.textContent = String(cur + 1);
+      back.disabled = cur === 0;
+      next.textContent = cur === last ? 'Start again' : 'Next step';
+    };
+
+    back.addEventListener('click', () => { stop(); show(cur - 1); });
+    next.addEventListener('click', () => { stop(); show(cur === last ? 0 : cur + 1); });
+    play.addEventListener('click', () => {
+      if (timer !== undefined) { stop(); return; }
+      if (cur === last || root.hasAttribute('data-show-all')) show(0);
+      root.setAttribute('data-playing', '');
+      play.setAttribute('aria-pressed', 'true');
+      playLabel.textContent = 'Pause';
+      playIcon.textContent = '❚❚';
+      timer = window.setInterval(() => {
+        if (cur >= last) { stop(); return; }
+        show(cur + 1);
+      }, 3600);
+    });
+    all.addEventListener('click', () => {
+      stop();
+      cur = last;
+      frames.forEach((f, k) => (f.hidden = k !== last));
+      steps.forEach((s) => (s.hidden = false));
+      dots.forEach((d) => { d.classList.add('on'); d.classList.remove('now'); });
+      n.textContent = String(last + 1);
+      root.setAttribute('data-show-all', '');
+      back.disabled = false;
+      next.textContent = 'Start again';
+    });
+  });
+</script>

@@ -1,0 +1,28 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import ModuleCard from '../components/ModuleCard.astro';
+import { getCurriculum, fmtMinutes } from '../lib/content';
+
+const { modules, totals } = await getCurriculum();
+---
+<AppShell title="Curriculum" section="learn">
+  <header class="page-head fx-in">
+    <h1>Curriculum</h1>
+    <p class="muted">
+      {modules.length} modules, {totals.lessons} lessons and {totals.pages} short topics, in the order the interview happens.
+      About {fmtMinutes(totals.minutes)} of reading in all.
+    </p>
+  </header>
+  <div class="module-grid">
+    {modules.map((m, i) => <ModuleCard mod={m} i={i} />)}
+  </div>
+</AppShell>
+
+<style>
+  .page-head { padding: 6px 4px 26px; }
+  .page-head h1 { margin-bottom: 12px; }
+  .page-head p { margin: 0; font-size: 1.05rem; max-width: 44rem; }
+  .module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 1240px) { .module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .module-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

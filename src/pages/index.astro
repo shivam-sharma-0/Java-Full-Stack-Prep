@@ -1,0 +1,168 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import LessonCard from '../components/LessonCard.astro';
+import Icon from '../components/Icon.astro';
+import { getCurriculum, fmtMinutes } from '../lib/content';
+import { heroArt, getLessonArt, getMiniArt } from '../data/art';
+import { url, lessonUrl, pageUrl, moduleUrl, interviewUrl } from '../lib/paths';
+
+const { modules, lessons, totals } = await getCurriculum();
+const first = lessons[0];
+const featured = modules.find((m) => m.slug === 'core-java')!;
+const tricky = lessons.find((l) => l.num === '20')!;
+const fmt = (n: number) => n.toLocaleString('en-IN');
+---
+<AppShell title="Java Prep" section="home">
+  <div class="home">
+    <div class="col-main">
+      <section class="card hero fx-in">
+        <div class="hero-text">
+          <p class="eyebrow-plain">Java full stack interview prep</p>
+          <h1>Learn Java backend by seeing how it works</h1>
+          <p class="lead">
+            {totals.lessons} lessons and {fmt(totals.questions)} interview questions, in the order the interview happens:
+            the HR call, Core Java, Spring, SQL, Kafka and the mock round. Step through what happens inside HashMap,
+            threads and transactions.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-ink" href={pageUrl(first.moduleSlug, first.slug, first.pages[0].slug)}>Start learning</a>
+            <a class="btn" href={interviewUrl()}>Practise questions</a>
+            <a class="btn" href={url('curriculum/')}>Curriculum</a>
+          </div>
+        </div>
+        <div class="hero-art" set:html={heroArt} />
+
+        <div class="start card-beige">
+          <div class="start-text">
+            <p class="eyebrow">Start here · Lesson {first.num}</p>
+            <h2 class="card-title">{first.title}</h2>
+            <p class="topic-1">Topic 1: {first.pages[0].title}</p>
+            <div class="segs" aria-hidden="true">
+              {first.pages.map((p) => <i data-done-id={`${first.slug}/${p.slug}`} />)}
+            </div>
+            <p class="meta" data-progress={first.slug} data-total={first.pages.length}><span data-count>0/{first.pages.length}</span> topics · {fmtMinutes(first.minutes)}</p>
+            <div class="btn-row">
+              <a class="btn btn-ink" href={pageUrl(first.moduleSlug, first.slug, first.pages[0].slug)}>Start lesson</a>
+              <a class="btn btn-white" href={lessonUrl(first.moduleSlug, first.slug)}>Outline</a>
+            </div>
+          </div>
+          <div class="start-art inset" set:html={getLessonArt(first.num, first.title)} />
+        </div>
+      </section>
+
+      <section class="card module fx-in" style="--i:2">
+        <div class="module-head">
+          <div>
+            <p class="eyebrow">Module {featured.num}</p>
+            <h2 class="card-title">{featured.title}</h2>
+            <p class="muted small">{featured.lessons.length} lessons · {featured.pageCount} topics · about {fmtMinutes(featured.minutes)}</p>
+          </div>
+          <a class="btn" href={moduleUrl(featured.slug)}>View module</a>
+        </div>
+        <div class="lesson-grid">
+          {featured.lessons.map((l, i) => <LessonCard lesson={l} i={i} />)}
+        </div>
+      </section>
+    </div>
+
+    <aside class="col-side">
+      <section class="card fx-in" style="--i:1">
+        <h2 class="side-title"><Icon name="list" size={18} /> Your progress</h2>
+        <p class="muted small">Saved in this browser. There is nothing to sign in to.</p>
+        <div class="stat" data-progress="*" data-total={totals.pages}>
+          <div class="stat-row"><span>Topics read</span><span class="mono" data-count>0/{totals.pages}</span></div>
+          <div class="bar"><i></i></div>
+        </div>
+        <div class="stat">
+          <div class="stat-row"><span>Reading time</span><span class="mono">{fmtMinutes(totals.minutes)}</span></div>
+        </div>
+        <a class="btn btn-ink" href={url('curriculum/')} data-continue><span data-continue-label>Start learning</span></a>
+      </section>
+
+      <section class="card practice fx-in" style="--i:2">
+        <div class="practice-head">
+          <div class="practice-art inset" set:html={getMiniArt(tricky.num)} />
+          <div>
+            <h2 class="side-title">Tricky questions</h2>
+            <p class="muted small">{tricky.questionCount} questions you know but still get wrong. Read the code, guess, then open the answer.</p>
+          </div>
+        </div>
+        <a class="btn btn-block" href={interviewUrl(tricky.slug)}>Open tricky questions</a>
+      </section>
+
+      <section class="card fx-in" style="--i:3">
+        <div class="ip-head"><h2 class="side-title">Interview prep</h2><span class="muted small">{totals.lessons} lessons</span></div>
+        <p class="big"><span>{fmt(totals.questions)}</span> questions to practise</p>
+        <p class="muted small"><span class="dot star"></span>{fmt(totals.stars)} most asked · {fmt(totals.questions - totals.stars)} good to know</p>
+        <ul class="ip-list">
+          {lessons.slice(0, 8).map((l) => (
+            <li><a href={interviewUrl(l.slug)}><span>{l.title}</span><span class="muted small">{l.questionCount} questions</span><Icon name="chevronRight" size={16} /></a></li>
+          ))}
+        </ul>
+        <a class="btn btn-block" href={interviewUrl()}>Practise all {fmt(totals.questions)} questions</a>
+      </section>
+    </aside>
+  </div>
+</AppShell>
+
+<style>
+  .home { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: var(--gap); align-items: start; }
+  .col-main, .col-side { display: grid; gap: var(--gap); min-width: 0; }
+  .small { font-size: .88rem; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: 24px; padding: 30px 30px 24px; }
+  .hero-text { padding-top: 4px; }
+  .hero h1 { margin: 10px 0 18px; font-size: clamp(2rem, 1.4rem + 1.5vw, 2.55rem); line-height: 1.08; }
+  .lead { color: var(--muted); font-size: 1.04rem; line-height: 1.7; margin-bottom: 24px; }
+  .hero-art { align-self: center; padding: 6px 0 10px; }
+  .start { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 28px; padding: 22px; border-radius: 20px; }
+  .start-text .card-title { margin: 6px 0 6px; font-size: 1.3rem; }
+  .topic-1 { color: var(--muted); margin: 0 0 18px; }
+  .segs { display: flex; gap: 4px; margin-bottom: 14px; }
+  .segs i { flex: 1; height: 4px; border-radius: 99px; background: var(--line-strong); transition: background-color .3s var(--ease); }
+  .segs i.is-done { background: var(--accent); }
+  .start .meta { margin: 0 0 18px; }
+  .start-art { display: grid; place-items: center; padding: 8px; }
+  .start-art :global(svg) { width: 100%; }
+
+  .module-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+  .module-head .card-title { margin: 4px 0 4px; }
+  .lesson-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+  .side-title { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 1.08rem; font-weight: 600; }
+  .stat { margin-top: 16px; }
+  .stat-row { display: flex; justify-content: space-between; font-size: .88rem; color: var(--muted); margin-bottom: 8px; }
+  .stat-row .mono { color: var(--text); }
+  .col-side .btn-ink, .col-side .btn-block { margin-top: 18px; }
+  .practice-head { display: grid; grid-template-columns: 5.5rem 1fr; gap: 14px; align-items: start; }
+  .practice-art { border-radius: 14px; padding: 2px; }
+  .practice-art :global(svg) { width: 100%; }
+  .ip-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .big { margin: 14px 0 2px; color: var(--muted); font-size: .9rem; }
+  .big span { font-size: 2.6rem; font-weight: 650; color: var(--text); letter-spacing: -.04em; margin-right: 6px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .dot.star { background: var(--star); }
+  .ip-list { list-style: none; margin: 16px 0 0; padding: 0; }
+  .ip-list a { display: grid; grid-template-columns: 1fr auto 16px; gap: 10px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-size: .95rem; }
+  .ip-list a:hover span:first-child { color: var(--accent); }
+  .ip-list li:last-child a { border-bottom: 0; }
+
+  @media (max-width: 1240px) {
+    .home { grid-template-columns: minmax(0, 1fr); }
+    .col-side { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); align-items: start; }
+  }
+  @media (max-width: 1000px) {
+    .lesson-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: minmax(0, 1fr); padding: 22px 20px; }
+    .hero-art { order: -1; margin-bottom: 8px; }
+    .start { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+    .start-art { order: -1; }
+  }
+  @media (max-width: 560px) {
+    .lesson-grid { grid-template-columns: minmax(0, 1fr); }
+    .module-head { flex-direction: column; }
+    .card { padding: 20px; }
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+import type { PredictData } from '../data/visuals/types';
+
+interface Props {
+  data: PredictData;
+}
+const { data } = Astro.props;
+const letters = ['A', 'B', 'C', 'D', 'E'];
+---
+<div class="predict" data-predict data-correct={data.correct}>
+  <p class="predict-label">Predict first</p>
+  <p class="predict-q">{data.question}</p>
+  <div class="opts" role="radiogroup">
+    {data.options.map((o, i) => (
+      <button class="opt" type="button" role="radio" aria-checked="false" data-opt={i}>
+        <span class="letter">{letters[i]}</span>
+        <span>{o}</span>
+        <span class="tag" aria-hidden="true"></span>
+      </button>
+    ))}
+  </div>
+  <button class="btn btn-sm btn-ink lock" type="button" data-lock disabled>Lock in my prediction</button>
+  <div class="explain" hidden>
+    <p class="verdict"></p>
+    <p>{data.explain}</p>
+  </div>
+</div>
+
+<style>
+  .predict { margin: 2rem 0; padding: 1.1rem 1.2rem 1.2rem; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--card); }
+  .predict-label { margin: 0 0 .5rem; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  .predict-q { margin: 0 0 .9rem; font-weight: 560; line-height: 1.6; }
+  .opts { display: grid; gap: .5rem; }
+  .opt {
+    display: grid; grid-template-columns: 1.4rem 1fr auto; align-items: center; gap: .7rem;
+    padding: .6rem .8rem; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--card);
+    text-align: left; font-size: .93rem; line-height: 1.45; cursor: pointer;
+    transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+  }
+  .opt:hover { border-color: var(--muted); }
+  .letter { display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; border: 1px solid var(--line-strong); border-radius: 50%; font-family: var(--font-mono); font-size: .65rem; color: var(--muted); }
+  .opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+  .opt.picked .letter { border-color: var(--accent); color: var(--accent); }
+  .tag { font-family: var(--font-mono); font-size: .68rem; }
+  .locked .opt { cursor: default; }
+  .locked .opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
+  .locked .opt.right .tag { color: var(--good); animation: fade-in .2s var(--ease-out) both; }
+  .locked .opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, transparent); }
+  .locked .opt.wrong .tag { color: var(--bad); animation: fade-in .2s var(--ease-out) both; }
+  .lock { margin-top: .9rem; }
+  .lock:disabled { opacity: .45; cursor: default; }
+  .explain { margin-top: 1rem; padding: .9rem 1rem; border-radius: 10px; background: var(--inset); font-size: .94rem; line-height: 1.65; animation: step-in .3s var(--ease-out) both; }
+  .explain p { margin: 0 0 .5rem; }
+  .explain p:last-child { margin: 0; }
+  .verdict { font-weight: 600; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-predict]').forEach((root) => {
+    const correct = Number(root.dataset.correct);
+    const opts = root.querySelectorAll<HTMLButtonElement>('[data-opt]');
+    const lock = root.querySelector<HTMLButtonElement>('[data-lock]')!;
+    const explain = root.querySelector<HTMLElement>('.explain')!;
+    const verdict = root.querySelector<HTMLElement>('.verdict')!;
+    let picked = -1;
+    let locked = false;
+
+    opts.forEach((o) => o.addEventListener('click', () => {
+      if (locked) return;
+      picked = Number(o.dataset.opt);
+      opts.forEach((x) => { const on = x === o; x.classList.toggle('picked', on); x.setAttribute('aria-checked', String(on)); });
+      lock.disabled = false;
+    }));
+
+    lock.addEventListener('click', () => {
+      if (picked < 0 || locked) return;
+      locked = true;
+      root.classList.add('locked');
+      opts.forEach((x) => {
+        const i = Number(x.dataset.opt);
+        const tag = x.querySelector('.tag')!;
+        if (i === correct) { x.classList.add('right'); tag.textContent = 'correct'; }
+        else if (i === picked) { x.classList.add('wrong'); tag.textContent = 'your pick'; }
+      });
+      verdict.textContent = picked === correct ? 'Right. Here is why.' : 'Not quite. Here is what really happens.';
+      explain.hidden = false;
+      lock.hidden = true;
+    });
+  });
+</script>

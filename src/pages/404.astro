@@ -1,0 +1,24 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import Icon from '../components/Icon.astro';
+import { url, interviewUrl } from '../lib/paths';
+---
+<AppShell title="Page not found" description="This page does not exist.">
+  <section class="card nf fx-in">
+    <p class="eyebrow">404</p>
+    <h1>This page does not exist</h1>
+    <p class="muted">The link may be old, or a topic may have moved. Search for it, or start from the curriculum.</p>
+    <div class="btn-row">
+      <button class="btn btn-ink" type="button" data-open-search><Icon name="search" />Search</button>
+      <a class="btn" href={url('curriculum/')}>Curriculum</a>
+      <a class="btn" href={interviewUrl()}>Interview prep</a>
+    </div>
+  </section>
+</AppShell>
+
+<style>
+  .nf { max-width: 40rem; margin: 6vh auto; padding: 40px; text-align: center; }
+  .nf h1 { margin: 10px 0 12px; }
+  .nf p.muted { margin-bottom: 24px; }
+  .nf .btn-row { justify-content: center; }
+</style>

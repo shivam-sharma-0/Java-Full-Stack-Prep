@@ -1,0 +1,31 @@
+---
+import type { Module } from '../lib/content';
+import { getModuleArt } from '../data/art';
+import { moduleUrl } from '../lib/paths';
+import { fmtMinutes } from '../lib/content';
+
+interface Props {
+  mod: Module;
+  i?: number;
+}
+const { mod, i = 0 } = Astro.props;
+const lessons = mod.lessons.length;
+---
+<a class="module-card card fx-in" style={`--i:${i}`} href={moduleUrl(mod.slug)}>
+  <div class="art-wrap" set:html={getModuleArt(mod.slug)} />
+  <p class="mono num">Module {mod.num}</p>
+  <h2>{mod.title}</h2>
+  <p class="desc">{mod.desc}</p>
+  <p class="meta-line">{lessons} {lessons === 1 ? 'lesson' : 'lessons'} · {mod.pageCount} topics · about {fmtMinutes(mod.minutes)}</p>
+</a>
+
+<style>
+  .module-card { display: flex; flex-direction: column; text-decoration: none; color: inherit; padding: 16px 18px 20px; transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out); }
+  .module-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px #1f1a1412, 0 10px 24px #1f1a1412; }
+  .art-wrap { padding: 8px 6px 14px; }
+  .art-wrap :global(svg) { width: 100%; height: auto; }
+  .num { margin: 0 0 4px; font-size: .78rem; color: var(--muted); }
+  h2 { font-size: 1.2rem; margin: 0 0 8px; }
+  .desc { margin: 0 0 14px; color: var(--muted); font-size: .92rem; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta-line { margin: auto 0 0; color: var(--muted); font-size: .84rem; }
+</style>

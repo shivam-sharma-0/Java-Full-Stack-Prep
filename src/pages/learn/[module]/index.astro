@@ -1,0 +1,60 @@
+---
+import AppShell from '../../../layouts/AppShell.astro';
+import LessonCard from '../../../components/LessonCard.astro';
+import { getCurriculum, fmtMinutes, type Module } from '../../../lib/content';
+import { getModuleArt } from '../../../data/art';
+import { url, lessonUrl, moduleUrl } from '../../../lib/paths';
+
+export async function getStaticPaths() {
+  const { modules } = await getCurriculum();
+  return modules.map((mod, i) => ({ params: { module: mod.slug }, props: { mod, next: modules[i + 1] ?? null } }));
+}
+
+interface Props { mod: Module; next: Module | null; }
+const { mod, next } = Astro.props;
+const first = mod.lessons[0];
+---
+<AppShell title={mod.title} description={mod.desc} section="learn">
+  <p class="crumbs"><a href={url('curriculum/')}>Curriculum</a> · Module {mod.num}</p>
+  <section class="card head fx-in">
+    <div>
+      <p class="meta">Module {mod.num} · {mod.lessons.length} {mod.lessons.length === 1 ? 'lesson' : 'lessons'} · {mod.pageCount} topics · {fmtMinutes(mod.minutes)} · {mod.questionCount} questions</p>
+      <h1>{mod.title}</h1>
+      <p class="desc">{mod.desc}</p>
+      <div class="btn-row">
+        <a class="btn btn-ink" href={lessonUrl(mod.slug, first.slug)}>Start with {first.title}</a>
+      </div>
+    </div>
+    <div class="art" set:html={getModuleArt(mod.slug)} />
+  </section>
+
+  <section class="card lessons fx-in" style="--i:1">
+    <h2 class="card-title">Lessons</h2>
+    <div class="grid">{mod.lessons.map((l, i) => <LessonCard lesson={l} i={i} />)}</div>
+  </section>
+
+  {next && (
+    <a class="card next fx-in" style="--i:2" href={moduleUrl(next.slug)}>
+      <span class="muted">Next module</span>
+      <span class="t">{next.title}</span>
+    </a>
+  )}
+</AppShell>
+
+<style>
+  .crumbs { margin: 0 0 14px 4px; font-size: .9rem; color: var(--muted); }
+  .crumbs a { color: var(--muted); text-decoration: none; }
+  .crumbs a:hover { color: var(--text); }
+  .head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: center; padding: 32px; }
+  .head h1 { margin: 10px 0 14px; }
+  .desc { color: var(--muted); font-size: 1.04rem; line-height: 1.7; max-width: 34rem; }
+  .lessons { margin-top: var(--gap); }
+  .lessons .card-title { margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .next { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin: var(--gap) 0 0 auto; width: min(26rem, 100%); text-decoration: none; }
+  .next .t { font-size: 1.1rem; font-weight: 600; }
+  .next:hover .t { color: var(--accent); }
+  @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 860px) { .head { grid-template-columns: minmax(0, 1fr); padding: 22px; } .head .art { order: -1; } }
+  @media (max-width: 560px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

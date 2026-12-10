@@ -1,0 +1,39 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import { getScripts } from '../lib/content';
+
+const { html, toc } = await getScripts();
+---
+<AppShell title="My scripts" section="scripts">
+  <div class="layout">
+    <article class="card reader fx-in">
+      <div class="measure">
+        <p class="eyebrow-plain">Say these out loud every day</p>
+        <h1>My interview scripts</h1>
+        <p class="lead muted">Your introduction, the project stories and the HR answers, written to be spoken. Read one, close it, and say it in your own words.</p>
+        <div class="prose" set:html={html} />
+      </div>
+    </article>
+    <aside class="toc card fx-in" style="--i:1">
+      <p class="label-caps">On this page</p>
+      <ol>{toc.map((t, i) => <li><a href={`#${t.id}`}><span class="i">{i + 1}</span><span>{t.title}</span></a></li>)}</ol>
+    </aside>
+  </div>
+</AppShell>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 15.5rem; gap: var(--gap); align-items: start; }
+  .reader { padding: 44px 32px 40px; }
+  .measure { max-width: var(--measure); margin: 0 auto; }
+  h1 { margin: 10px 0 12px; }
+  .lead { font-size: 1.04rem; line-height: 1.7; margin-bottom: 2rem; }
+  .prose :global(h2) { scroll-margin-top: 24px; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+  .toc { position: sticky; top: 24px; padding: 16px 12px 14px; max-height: calc(100vh - 48px); overflow-y: auto; }
+  .toc .label-caps { margin: 0 8px 10px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc a { display: grid; grid-template-columns: 1.5rem 1fr; gap: 6px; padding: 7px 8px; border-radius: 10px; text-decoration: none; color: var(--muted); font-size: .86rem; line-height: 1.4; }
+  .toc a:hover { color: var(--text); background: var(--inset); }
+  .toc .i { font-family: var(--font-mono); font-size: .72rem; padding-top: 1px; }
+  @media (max-width: 1180px) { .layout { grid-template-columns: minmax(0, 1fr); } .toc { display: none; } }
+  @media (max-width: 640px) { .reader { padding: 28px 18px; } }
+</style>

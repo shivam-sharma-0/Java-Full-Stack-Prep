@@ -1,0 +1,105 @@
+---
+import AppShell from '../../layouts/AppShell.astro';
+import InterviewSidebar from '../../components/InterviewSidebar.astro';
+import Icon from '../../components/Icon.astro';
+import { getCurriculum, type Lesson } from '../../lib/content';
+import { getMiniArt } from '../../data/art';
+import { lessonUrl } from '../../lib/paths';
+import '../../styles/interview.css';
+
+export async function getStaticPaths() {
+  const { lessons } = await getCurriculum();
+  return lessons.filter((l) => l.questionCount > 0).map((lesson) => ({ params: { lesson: lesson.slug }, props: { lesson } }));
+}
+
+interface Props { lesson: Lesson; }
+const { lesson } = Astro.props;
+const { modules, totals } = await getCurriculum();
+const section = lesson.num === '20' ? 'practice' : 'interview';
+const searchText = (s: string) => s.toLowerCase().replace(/\s+/g, ' ');
+---
+<AppShell title={`${lesson.title} questions`} description={`${lesson.questionCount} ${lesson.title} interview questions with answers, ${lesson.starCount} of them asked most often.`} section={section}>
+  <div class="iv">
+    <InterviewSidebar modules={modules} active={lesson.slug} total={totals.questions} />
+
+    <div class="iv-center">
+      <div class="lesson-row fx-in">
+        <div class="mini" set:html={getMiniArt(lesson.num)} />
+        <div>
+          <h2>{lesson.title}</h2>
+          <p>{lesson.questionCount} questions · {lesson.starCount} most asked · <a href={lessonUrl(lesson.moduleSlug, lesson.slug)}>Read the lesson</a></p>
+        </div>
+      </div>
+
+      <div class="iv-tools fx-in" style="--i:1">
+        <label class="iv-search"><Icon name="search" /><input type="search" placeholder="Search these questions" data-qsearch /></label>
+        <div class="pills">
+          <button class="pill on" type="button" data-filter="all">All</button>
+          <button class="pill" type="button" data-filter="star"><span class="dot"></span>Most asked</button>
+          <button class="pill" type="button" data-toggle-all>Open all</button>
+        </div>
+      </div>
+
+      <div data-qlist>
+        {lesson.groups.map((g, gi) => (
+          <Fragment>
+            {g.title && <h3 class="group" data-group={String(gi)}>{g.title}</h3>}
+            {!g.title && <span data-group={String(gi)} hidden />}
+            <div class="qs">
+              {g.questions.map((q) => (
+                <article class="q fx-in" id={q.id} data-q data-group-id={String(gi)} data-star={q.star ? '1' : '0'} data-text={searchText(`${q.label} ${q.qText} ${q.group}`)}>
+                  <button class="q-head" type="button" aria-expanded="false" aria-controls={`${q.id}-a`}>
+                    <span class="q-num">{q.label}</span>
+                    <span>
+                      <span class="lvl"><i class="dot" />{q.star ? 'Most asked' : 'Good to know'}</span>
+                      <span class="q-text" set:html={q.qHtml} />
+                    </span>
+                    <span class="chev"><Icon name="chevronDown" size={16} /></span>
+                  </button>
+                  <div class="q-body" id={`${q.id}-a`}>
+                    <div class="q-clip">
+                      <div class="q-inner prose">
+                        {q.codeHtml ? (
+                          <Fragment>
+                            <Fragment set:html={q.codeHtml} />
+                            <details class="reveal"><summary>Show answer</summary><Fragment set:html={q.revealHtml} /></details>
+                          </Fragment>
+                        ) : (
+                          <Fragment set:html={q.answerHtml} />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </Fragment>
+        ))}
+        <p class="empty" data-empty hidden>No questions match. Clear the search or switch to All.</p>
+      </div>
+    </div>
+
+    <aside class="iv-right">
+      <section class="card iv-side-card">
+        <p class="label-caps">Practice</p>
+        <p class="big" data-showing="count">{lesson.questionCount}</p>
+        <p class="sub">questions showing</p>
+        <div class="lv star">
+          <div class="lv-row"><span class="k"><i></i>Most asked</span><span class="mono" data-showing="star">{lesson.starCount}</span></div>
+          <div class="bar" data-showing="star" data-total={lesson.questionCount}><i></i></div>
+        </div>
+        <div class="lv rest">
+          <div class="lv-row"><span class="k"><i></i>Good to know</span><span class="mono" data-showing="rest">{lesson.questionCount - lesson.starCount}</span></div>
+          <div class="bar" data-showing="rest" data-total={lesson.questionCount}><i></i></div>
+        </div>
+        <button class="btn btn-ink btn-block" type="button" data-random><Icon name="shuffle" />Random question</button>
+        <p class="tip">Give yourself a minute per question. Say the answer out loud first, then open it and compare.</p>
+      </section>
+    </aside>
+  </div>
+  <script>import '../../scripts/interview';</script>
+</AppShell>
+
+<style>
+  .qs { display: grid; gap: 12px; }
+</style>
